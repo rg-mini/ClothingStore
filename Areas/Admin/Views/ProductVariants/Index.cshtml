@@ -1,0 +1,357 @@
+﻿@model ClothingStore.ViewModels.ManageVariantsViewModel
+
+@{
+    ViewData["Title"] = "Manage Variants";
+}
+
+<h2>Variants for: @Model.ProductName</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@(string.IsNullOrEmpty(error.ErrorMessage) ? "A value was not valid." : error.ErrorMessage)</li>
+            }
+        </ul>
+    </div>
+}
+
+<p class="text-muted mb-1">
+    Tick sizes and colors, click <strong>Generate combinations</strong>, then set the SKU and stock for each row.
+    Existing variants are kept as they are unless you tick <strong>Remove</strong>.
+</p>
+<p class="small text-muted">
+    Product-level stock: <strong>@Model.ProductStockQuantity</strong> (used only when the product has no variants).
+</p>
+
+<form asp-action="Save" method="post" id="variantForm" data-product-sku="@Model.ProductSku">
+    <input type="hidden" name="ProductId" value="@Model.ProductId" />
+
+    <div class="row">
+        <div class="col-md-5 mb-3">
+            <h6>Sizes</h6>
+            @if (!Model.Sizes.Any())
+            {
+                <p class="text-muted small">No active sizes. <a asp-controller="Sizes" asp-action="Index">Add sizes</a>.</p>
+            }
+            @foreach (var s in Model.Sizes)
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input size-check" type="checkbox" id="size-@s.Id"
+                           data-id="@s.Id" data-name="@s.Name" checked="@s.Selected" disabled="@(!s.IsActive)" />
+                    <label class="form-check-label" for="size-@s.Id">@(s.Name + (s.IsActive ? "" : " (inactive)"))</label>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-7 mb-3">
+            <h6>Colors</h6>
+            @if (!Model.Colors.Any())
+            {
+                <p class="text-muted small">No active colors. <a asp-controller="Colors" asp-action="Index">Add colors</a>.</p>
+            }
+            else
+            {
+                <input type="text" id="colorSearch" class="form-control form-control-sm mb-2" style="max-width:260px;"
+                       placeholder="Search colors..." autocomplete="off" />
+            }
+            <div id="colorList" style="max-height:180px; overflow-y:auto;">
+                @foreach (var c in Model.Colors)
+                {
+                    <div class="form-check color-option" data-name="@c.Name.ToLower()">
+                        <input class="form-check-input color-check" type="checkbox" id="color-@c.Id"
+                               data-id="@c.Id" data-name="@c.Name" checked="@c.Selected" disabled="@(!c.IsActive)" />
+                        <label class="form-check-label" for="color-@c.Id">
+                            @if (c.HexCode != null)
+                            {
+                                <span class="color-swatch me-1" style="background-color:@c.HexCode"></span>
+                            }
+                            @(c.Name + (c.IsActive ? "" : " (inactive)"))
+                        </label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <button type="button" id="generateBtn" class="btn btn-outline-primary">Generate combinations</button>
+        <button type="button" id="suggestSkuBtn" class="btn btn-outline-secondary ms-2">Suggest blank SKUs</button>
+        <span id="generateMessage" class="small ms-2"></span>
+    </div>
+
+    <div id="noRowsNote" class="alert alert-info @(Model.Rows.Any() ? "d-none" : "")">
+        No variants yet. Tick sizes and/or colors above and click Generate. A product with no variants sells using its product-level stock.
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle" id="variantTable">
+            <thead>
+                <tr>
+                    <th>Size</th>
+                    <th>Color</th>
+                    <th>SKU</th>
+                    <th>Stock</th>
+                    <th>Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr data-existing="@(r.Id > 0 ? "1" : "0")"
+                        data-size-id="@r.SizeId" data-color-id="@r.ColorId"
+                        data-size-name="@r.SizeName" data-color-name="@r.ColorName"
+                        data-stock="@r.Stock">
+                        <td>
+                            @(string.IsNullOrEmpty(r.SizeName) ? "—" : r.SizeName)
+                            @if (r.Id == 0)
+                            {
+                                <span class="badge bg-info ms-1">new</span>
+                            }
+                            <input type="hidden" data-field="Id" value="@r.Id" />
+                            <input type="hidden" data-field="SizeId" value="@r.SizeId" />
+                            <input type="hidden" data-field="ColorId" value="@r.ColorId" />
+                        </td>
+                        <td>@(string.IsNullOrEmpty(r.ColorName) ? "—" : r.ColorName)</td>
+                        <td><input data-field="Sku" class="form-control form-control-sm" maxlength="50" value="@r.Sku" /></td>
+                        <td><input data-field="Stock" type="number" min="0" max="100000" class="form-control form-control-sm" style="width:100px;" value="@r.Stock" /></td>
+                        <td>
+                            @if (r.Id > 0)
+                            {
+                                <input type="checkbox" data-field="Remove" value="true" class="form-check-input" checked="@r.Remove" />
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-new-btn" title="Discard this new row">&times;</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div id="discardConfirm" class="alert alert-warning d-none">
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="ConfirmDiscard" name="ConfirmDiscard" value="true" />
+            <label class="form-check-label" for="ConfirmDiscard">
+                I understand that <strong><span id="discardUnits">0</span> units</strong> of stock will be discarded.
+            </label>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Variants</button>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-link">← Back to Products</a>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById('variantForm');
+            if (!form) return;
+
+            const tbody = document.querySelector('#variantTable tbody');
+            const message = document.getElementById('generateMessage');
+            const emptyNote = document.getElementById('noRowsNote');
+            const productSku = form.dataset.productSku || '';
+
+            const key = (sizeId, colorId) => (sizeId || '') + '|' + (colorId || '');
+
+            function setMessage(text, isError) {
+                message.textContent = text;
+                message.className = 'small ms-2 ' + (isError ? 'text-danger' : 'text-muted');
+            }
+
+            function sanitize(text) {
+                return (text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            }
+
+            function suggestSku(sizeName, colorName) {
+                return [productSku, sizeName, colorName].map(sanitize).filter(Boolean).join('-').slice(0, 50);
+            }
+
+            function activeChecked(selector) {
+                return Array.from(document.querySelectorAll(selector))
+                    .filter(cb => cb.checked && !cb.disabled)
+                    .map(cb => ({ id: cb.dataset.id, name: cb.dataset.name }));
+            }
+
+            // The kind of variants this product already has (ignoring rows marked Remove), or null if none.
+            function lockedShape() {
+                const rows = Array.from(tbody.querySelectorAll('tr[data-existing="1"]'))
+                    .filter(tr => !tr.querySelector('[data-field="Remove"]').checked);
+                if (rows.length === 0) return null;
+                return { size: !!rows[0].dataset.sizeId, color: !!rows[0].dataset.colorId };
+            }
+
+            function hidden(field, value) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.dataset.field = field;
+                input.value = value;
+                return input;
+            }
+
+            function buildNewRow(size, color) {
+                const tr = document.createElement('tr');
+                tr.dataset.existing = '0';
+                tr.dataset.sizeId = size ? size.id : '';
+                tr.dataset.colorId = color ? color.id : '';
+                tr.dataset.sizeName = size ? size.name : '';
+                tr.dataset.colorName = color ? color.name : '';
+
+                const tdSize = document.createElement('td');
+                tdSize.append(size ? size.name : '—');
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-info ms-1';
+                badge.textContent = 'new';
+                tdSize.append(badge,
+                    hidden('Id', '0'),
+                    hidden('SizeId', size ? size.id : ''),
+                    hidden('ColorId', color ? color.id : ''));
+
+                const tdColor = document.createElement('td');
+                tdColor.textContent = color ? color.name : '—';
+
+                const sku = document.createElement('input');
+                sku.className = 'form-control form-control-sm';
+                sku.dataset.field = 'Sku';
+                sku.maxLength = 50;
+                sku.value = suggestSku(size ? size.name : '', color ? color.name : '');
+                const tdSku = document.createElement('td');
+                tdSku.append(sku);
+
+                const stock = document.createElement('input');
+                stock.type = 'number';
+                stock.min = '0';
+                stock.max = '100000';
+                stock.value = '0';
+                stock.className = 'form-control form-control-sm';
+                stock.style.width = '100px';
+                stock.dataset.field = 'Stock';
+                const tdStock = document.createElement('td');
+                tdStock.append(stock);
+
+                const discard = document.createElement('button');
+                discard.type = 'button';
+                discard.className = 'btn btn-sm btn-outline-danger remove-new-btn';
+                discard.title = 'Discard this new row';
+                discard.innerHTML = '&times;';
+                const tdRemove = document.createElement('td');
+                tdRemove.append(discard);
+
+                tr.append(tdSize, tdColor, tdSku, tdStock, tdRemove);
+                return tr;
+            }
+
+            function refreshEmptyNote() {
+                emptyNote.classList.toggle('d-none', tbody.children.length > 0);
+            }
+
+            function generate() {
+                setMessage('', false);
+
+                const sizes = activeChecked('.size-check');
+                const colors = activeChecked('.color-check');
+                const anySize = document.querySelectorAll('.size-check:checked').length > 0;
+                const anyColor = document.querySelectorAll('.color-check:checked').length > 0;
+
+                const shape = lockedShape();
+                if (shape && (shape.size !== anySize || shape.color !== anyColor)) {
+                    const kind = shape.size && shape.color ? 'size + color' : (shape.size ? 'size only' : 'color only');
+                    setMessage("This product's variants are " + kind + '. Tick matching options, or tick Remove on every existing variant to change the kind.', true);
+                    return;
+                }
+
+                const combos = [];
+                if (anySize && anyColor) sizes.forEach(s => colors.forEach(c => combos.push({ s: s, c: c })));
+                else if (anySize) sizes.forEach(s => combos.push({ s: s, c: null }));
+                else if (anyColor) colors.forEach(c => combos.push({ s: null, c: c }));
+
+                const wanted = new Set(combos.map(x => key(x.s && x.s.id, x.c && x.c.id)));
+
+                // Drop unsaved rows that are no longer selected (rows you kept keep what you typed).
+                tbody.querySelectorAll('tr[data-existing="0"]').forEach(tr => {
+                    if (!wanted.has(key(tr.dataset.sizeId, tr.dataset.colorId))) tr.remove();
+                });
+
+                const present = new Set(Array.from(tbody.querySelectorAll('tr'))
+                    .map(tr => key(tr.dataset.sizeId, tr.dataset.colorId)));
+
+                let added = 0;
+                combos.forEach(x => {
+                    const k = key(x.s && x.s.id, x.c && x.c.id);
+                    if (present.has(k)) return;
+                    tbody.appendChild(buildNewRow(x.s, x.c));
+                    present.add(k);
+                    added++;
+                });
+
+                refreshEmptyNote();
+                if (added > 0) setMessage(added + ' new combination(s) added below.', false);
+                else if (combos.length === 0) setMessage('Tick at least one size or color first.', true);
+                else setMessage('No new combinations to add.', false);
+            }
+
+            function updateDiscard() {
+                let units = 0;
+                tbody.querySelectorAll('tr[data-existing="1"]').forEach(tr => {
+                    const rm = tr.querySelector('[data-field="Remove"]');
+                    tr.classList.toggle('table-danger', !!(rm && rm.checked));
+                    if (rm && rm.checked) units += parseInt(tr.dataset.stock || '0', 10) || 0;
+                });
+                document.getElementById('discardUnits').textContent = units;
+                document.getElementById('discardConfirm').classList.toggle('d-none', units === 0);
+                if (units === 0) document.getElementById('ConfirmDiscard').checked = false;
+            }
+
+            document.getElementById('generateBtn').addEventListener('click', generate);
+
+            document.getElementById('suggestSkuBtn').addEventListener('click', function () {
+                tbody.querySelectorAll('tr').forEach(tr => {
+                    const sku = tr.querySelector('[data-field="Sku"]');
+                    if (sku && !sku.value.trim()) sku.value = suggestSku(tr.dataset.sizeName, tr.dataset.colorName);
+                });
+            });
+
+            tbody.addEventListener('change', function (e) {
+                if (e.target.matches('[data-field="Remove"]')) updateDiscard();
+            });
+
+            tbody.addEventListener('click', function (e) {
+                const btn = e.target.closest('.remove-new-btn');
+                if (!btn) return;
+                btn.closest('tr').remove();
+                refreshEmptyNote();
+            });
+
+            const search = document.getElementById('colorSearch');
+            if (search) {
+                search.addEventListener('input', function () {
+                    const term = search.value.trim().toLowerCase();
+                    document.querySelectorAll('#colorList .color-option').forEach(el => {
+                        el.classList.toggle('d-none', term !== '' && !el.dataset.name.includes(term));
+                    });
+                });
+            }
+
+            // Give the grid inputs their final names (Rows[0].Sku ...) just before submitting.
+            form.addEventListener('submit', function () {
+                Array.from(tbody.querySelectorAll('tr')).forEach((tr, i) => {
+                    tr.querySelectorAll('[data-field]').forEach(input => {
+                        input.name = 'Rows[' + i + '].' + input.dataset.field;
+                    });
+                });
+            });
+
+            updateDiscard();
+        })();
+    </script>
+}

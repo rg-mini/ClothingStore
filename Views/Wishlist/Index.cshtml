@@ -1,0 +1,27 @@
+﻿
+@model IEnumerable<ClothingStore.Models.Product>
+
+@{
+    ViewData["Title"] = "My Wishlist";
+    var products = Model.ToList();
+}
+
+<h2>My Wishlist</h2>
+<div id="wishlistEmpty" class="@(products.Any() ? "d-none" : "")">
+    @{
+        var empty = new ClothingStore.ViewModels.EmptyStateViewModel
+        {
+            Icon = "bi-heart",
+            Title = "Your wishlist is empty",
+            Message = "Tap the heart on any product to save it here.",
+            ButtonText = "Browse products",
+            ButtonUrl = Url.Action("Index", "Products", new { area = "" })
+        };
+    }
+    <partial name="_EmptyState" model="empty" />
+</div>
+
+<div class="row product-grid" data-wishlist-page>
+    
+    <partial name="~/Views/Products/_ProductCards.cshtml" model="products" />
+</div>

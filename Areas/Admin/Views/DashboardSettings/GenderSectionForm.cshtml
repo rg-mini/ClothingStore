@@ -1,0 +1,60 @@
+﻿@model ClothingStore.ViewModels.GenderSectionFormViewModel
+@using ClothingStore.Models.Dashboard
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add Gender Section" : "Edit Gender Section";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="@(Model.Id == 0 ? "CreateGenderSection" : "EditGenderSection")" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Gender</label>
+        <select asp-for="Gender" class="form-control">
+            <option value="@GenderSectionType.ForHim">For Him</option>
+            <option value="@GenderSectionType.ForHer">For Her</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CategoryId" class="form-label">Linked Category</label>
+        <select asp-for="CategoryId" class="form-control">
+            <option value="">-- None --</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id">@c.Name</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DisplayOrder" class="form-label"></label>
+        <input asp-for="DisplayOrder" class="form-control" />
+    </div>
+    <div class="mb-3 form-check">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ExistingImageUrl))
+    {
+        <div class="mb-3">
+            <img src="@Model.ExistingImageUrl" style="max-width:200px;" />
+        </div>
+    }
+
+    <div class="mb-3">
+        <label asp-for="ImageFile" class="form-label">@(Model.Id == 0 ? "Image" : "Replace Image (optional)")</label>
+        <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

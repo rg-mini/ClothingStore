@@ -1,0 +1,39 @@
+﻿@model ClothingStore.Models.SizeMaster
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add Size" : "Edit Size";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-controller="Sizes" asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" style="max-width:250px;" placeholder="e.g. XL" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DisplayOrder" class="form-label">Display Order</label>
+        <input asp-for="DisplayOrder" class="form-control" style="max-width:150px;" />
+        <small class="text-muted">Lower numbers appear first (XS 10, S 20, M 30 ...).</small>
+        <span asp-validation-for="DisplayOrder" class="text-danger d-block"></span>
+    </div>
+
+    <div class="mb-3 form-check">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label">Active (can be chosen for new variants)</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-controller="Sizes" asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

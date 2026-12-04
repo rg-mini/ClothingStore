@@ -1,0 +1,10 @@
+﻿@model ClothingStore.Services.BrandInfo
+
+@if (!string.IsNullOrEmpty(Model.LogoUrl))
+{
+    <img src="@Model.LogoUrl" alt="ClothingStore" class="brand-logo-img" />
+}
+else
+{
+    <span>CLOTHING<span class="brand-accent">STORE</span></span>
+}

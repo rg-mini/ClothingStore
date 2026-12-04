@@ -1,0 +1,47 @@
+﻿@using ClothingStore.ViewModels
+@{
+    ViewData["Title"] = "Manage Orders";
+    var scroll = ViewBag.InfiniteScroll as InfiniteScrollViewModel;
+}
+
+<h2>Manage Orders</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div data-infinite-scroll data-url="@scroll!.LoadMoreUrl" data-page="1" data-has-more="@scroll.HasMore.ToString().ToLower()" data-skeleton-count="3">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody data-role="items">
+            @Html.Raw(scroll.ItemsHtml)
+        </tbody>
+    </table>
+
+    <div data-role="sentinel" style="height:1px;"></div>
+    <div data-role="loading" style="display:none;"></div>
+    <div data-role="end" style="display:none;" class="text-center text-muted py-3">No more orders.</div>
+
+    <template data-role="skeleton">
+        <tr>
+            <td colspan="7" class="skeleton-card" style="min-height:50px;">
+                <span class="text-muted" style="font-size:0.9rem;opacity:0.5;">ClothingStore</span>
+            </td>
+        </tr>
+    </template>
+</div>

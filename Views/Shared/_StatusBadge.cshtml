@@ -1,0 +1,13 @@
+﻿@model string
+@{
+    string css = (Model ?? string.Empty).Trim().ToLowerInvariant() switch
+    {
+        "active" or "in stock" or "completed" or "delivered" => "badge-green",
+        "pending" or "scheduled" => "badge-gold",
+        "processing" or "shipped" => "badge-navy",
+        "cancelled" or "failed" or "out of stock" or "expired" => "badge-maroon",
+        _ => "badge-silver",
+
+    };
+}
+<span class="badge @css">@Model</span>

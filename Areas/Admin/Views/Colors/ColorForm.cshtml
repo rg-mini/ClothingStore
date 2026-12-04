@@ -1,0 +1,74 @@
+﻿@model ClothingStore.Models.ColorMaster
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add Color" : "Edit Color";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-controller="Colors" asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" style="max-width:250px;" placeholder="e.g. Maroon" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HexCode" class="form-label">Color</label>
+        <div class="d-flex align-items-center gap-2" style="max-width:340px;">
+            <input type="color" id="colorPicker" class="form-control form-control-color" value="@(Model.HexCode ?? "#ffffff")" title="Choose a color" />
+            <input asp-for="HexCode" class="form-control" placeholder="#1E4FA3" maxlength="7" />
+            <span id="colorPreview" class="color-swatch color-swatch-lg"></span>
+        </div>
+        <small class="text-muted">Pick a color, or type a hex code like #1E4FA3.</small>
+        <span asp-validation-for="HexCode" class="text-danger d-block"></span>
+    </div>
+
+    <div class="mb-3 form-check">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label">Active (can be chosen for new variants)</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-controller="Colors" asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        (function () {
+            const picker = document.getElementById('colorPicker');
+            const hexInput = document.getElementById('HexCode');
+            const preview = document.getElementById('colorPreview');
+            const hexPattern = /^#[0-9A-Fa-f]{6}$/;
+
+            function normalize(value) {
+                value = value.trim();
+                if (value && value[0] !== '#') value = '#' + value;
+                return value;
+            }
+
+            function updatePreview() {
+                const value = normalize(hexInput.value);
+                if (hexPattern.test(value)) {
+                    preview.style.backgroundColor = value;
+                    picker.value = value.toLowerCase();
+                } else {
+                    preview.style.backgroundColor = 'transparent';
+                }
+            }
+
+            picker.addEventListener('input', function () {
+                hexInput.value = picker.value.toUpperCase();
+                updatePreview();
+            });
+            hexInput.addEventListener('input', updatePreview);
+            updatePreview();
+        })();
+    </script>
+}

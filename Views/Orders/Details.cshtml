@@ -1,0 +1,62 @@
+﻿@model ClothingStore.Models.Order
+
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+
+<h2>Order #@Model.Id</h2>
+<p>Placed on @Model.OrderDate.ToLocalTime().ToString("g") — Status: <strong>@Model.Status</strong></p>
+
+<p>
+    **Payment Method:** @Model.PaymentMethod
+    <br />
+    **Payment Status:** @Model.PaymentStatus
+</p>
+
+@if (Model.PaymentMethod == PaymentMethod.Razorpay &&
+     Model.PaymentStatus != PaymentStatus.Paid &&
+     Model.Status != OrderStatus.Cancelled)
+{
+    <a asp-controller="Payment"
+       asp-action="Pay"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Pay now
+    </a>
+}
+
+<p>Shipping to: @Model.ShippingAddress, @Model.ShippingCity, @Model.ShippingPostalCode</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.OrderItems)
+        {
+            <tr>
+                <td>
+                    @item.ProductName
+                    @if (!string.IsNullOrEmpty(item.Size) || !string.IsNullOrEmpty(item.Color))
+                    {
+                        <br />
+                
+                        <small class="text-muted">@item.Size / @item.Color</small>
+                    }
+                </td>
+                <td>@item.Quantity</td>
+                <td>@item.UnitPrice.ToString("C")</td>
+                <td>@((item.UnitPrice * item.Quantity).ToString("C"))</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h5 class="text-end">Total: @Model.TotalAmount.ToString("C")</h5>
+
+<a asp-controller="Orders" asp-action="Index" class="btn btn-link">← Back to Orders</a>

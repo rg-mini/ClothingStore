@@ -1,0 +1,61 @@
+﻿@model IEnumerable<ClothingStore.Models.ColorMaster>
+@using System.Text.RegularExpressions
+
+@{
+    ViewData["Title"] = "Colors";
+    var usage = ViewBag.UsageCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var hexPattern = new Regex("^#[0-9A-Fa-f]{6}$");
+}
+
+<h2>Colors</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p><a asp-controller="Colors" asp-action="Create" class="btn btn-primary">+ Add Color</a></p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Swatch</th>
+            <th>Name</th>
+            <th>Hex</th>
+            <th>Variants Using</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>
+                    @if (c.HexCode != null && hexPattern.IsMatch(c.HexCode))
+                    {
+                        <span class="color-swatch" style="background-color:@c.HexCode" title="@c.HexCode"></span>
+                    }
+                    else
+                    {
+                        <span class="text-muted small">none</span>
+                    }
+                </td>
+                <td>@c.Name</td>
+                <td>@(c.HexCode ?? "—")</td>
+                <td>@(usage.TryGetValue(c.Id, out var count) ? count : 0)</td>
+                <td><span class="badge @(c.IsActive ? "bg-success" : "bg-secondary")">@(c.IsActive ? "Active" : "Inactive")</span></td>
+                <td>
+                    <a asp-controller="Colors" asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-secondary">Edit</a>
+                    <form asp-controller="Colors" asp-action="ToggleActive" asp-route-id="@c.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(c.IsActive ? "Deactivate" : "Activate")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

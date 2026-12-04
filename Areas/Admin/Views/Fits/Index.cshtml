@@ -1,0 +1,60 @@
+﻿@model IEnumerable<ClothingStore.Models.FitMaster>
+
+@{
+    ViewData["Title"] = "Fits";
+    var usage = ViewBag.UsageCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<h2>Fits</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p>
+    <a asp-controller="Fits" asp-action="Create" class="btn btn-primary">+ Add Fit</a>
+</p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Products Using</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var f in Model)
+        {
+            <tr>
+                <td>@f.Name</td>
+                <td>@f.Description</td>
+                <td>@(usage.TryGetValue(f.Id, out var count) ? count : 0)</td>
+                <td>
+                    <span class="badge @(f.IsActive ? "bg-success" : "bg-secondary")">
+                        @(f.IsActive ? "Active" : "Inactive")
+                    </span>
+                </td>
+                <td>
+                    <a asp-controller="Fits" asp-action="Edit" asp-route-id="@f.Id"
+                       class="btn btn-sm btn-secondary">Edit</a>
+
+                    <form asp-controller="Fits" asp-action="ToggleActive"
+                          asp-route-id="@f.Id" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            @(f.IsActive ? "Deactivate" : "Activate")
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

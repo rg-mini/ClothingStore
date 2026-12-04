@@ -1,0 +1,48 @@
+﻿@model IEnumerable<ClothingStore.Models.FabricMaster>
+
+@{
+    ViewData["Title"] = "Fabrics";
+    var usage = ViewBag.UsageCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<h2>Fabrics</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p><a asp-controller="Fabrics" asp-action="Create" class="btn btn-primary">+ Add Fabric</a></p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Products Using</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var f in Model)
+        {
+            <tr>
+                <td>@f.Name</td>
+                <td>@f.Description</td>
+                <td>@(usage.TryGetValue(f.Id, out var count) ? count : 0)</td>
+                <td><span class="badge @(f.IsActive ? "bg-success" : "bg-secondary")">@(f.IsActive ? "Active" : "Inactive")</span></td>
+                <td>
+                    <a asp-controller="Fabrics" asp-action="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-secondary">Edit</a>
+                    <form asp-controller="Fabrics" asp-action="ToggleActive" asp-route-id="@f.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(f.IsActive ? "Deactivate" : "Activate")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

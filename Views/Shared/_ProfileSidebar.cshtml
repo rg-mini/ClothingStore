@@ -1,0 +1,121 @@
+﻿<!-- Global profile/account sidebar -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="profileSidebar" aria-labelledby="profileSidebarLabel">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="offcanvas-header border-bottom">
+            <div>
+                <i class="bi bi-person-circle fs-3 text-secondary"></i>
+                <div class="d-inline-block ms-2 align-middle">
+                    <div class="fw-semibold" id="profileSidebarLabel">Hello, @User.Identity!.Name</div>
+                    <small class="text-muted">My Account</small>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column p-0">
+            <div class="list-group list-group-flush flex-grow-1">
+                <a asp-area="" asp-controller="Orders" asp-action="Index" class="list-group-item list-group-item-action py-3">
+                    <i class="bi bi-box-seam me-2"></i> Orders
+                </a>
+                <button type="button" id="openShopMenuBtn" class="list-group-item list-group-item-action py-3 d-flex justify-content-between align-items-center border-0 bg-transparent w-100 text-start">
+                    <span><i class="bi bi-bag me-2"></i> Shop</span>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <a asp-area="" asp-controller="Wishlist" asp-action="Index" class="list-group-item list-group-item-action py-3">
+                    <i class="bi bi-heart me-2"></i> Wishlist
+                </a>
+                <a asp-area="" asp-controller="Account" asp-action="Profile" class="list-group-item list-group-item-action py-3">
+                    <i class="bi bi-person-circle me-2"></i> Profile
+                </a>
+                <a asp-area="" asp-controller="Contact" asp-action="Index" class="list-group-item list-group-item-action py-3">
+                    <i class="bi bi-telephone me-2"></i> Contact Us
+                </a>
+                <a asp-area="" asp-controller="Account" asp-action="Settings" class="list-group-item list-group-item-action py-3">
+                    <i class="bi bi-gear me-2"></i> Settings
+                </a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-area="Admin" asp-controller="DashboardSettings" asp-action="Index" class="list-group-item list-group-item-action py-3 text-primary">
+                        <i class="bi bi-easel me-2"></i> Homepage Settings
+                    </a>
+                    <a asp-area="Admin" asp-controller="SaleCampaigns" asp-action="Index" class="list-group-item list-group-item-action py-3 text-primary">
+                        <i class="bi bi-tag-fill me-2"></i> Sale Campaigns
+                    </a>
+                    <a asp-area="Admin" asp-controller="Sizes" asp-action="Index" class="list-group-item list-group-item-action py-3 text-primary">
+                        <i class="bi bi-rulers me-2"></i> Sizes
+                    </a>
+                    <a asp-area="Admin" asp-controller="Colors" asp-action="Index" class="list-group-item list-group-item-action py-3 text-primary">
+                        <i class="bi bi-palette me-2"></i> Colors
+                    </a>
+
+                    <a asp-area="Admin" asp-controller="Fabrics" asp-action="Index" class="list-group-item list-group-item-action py-3 text-primary">
+                        <i class="bi bi-layers me-2"></i> Fabrics
+                    </a>
+                    <a asp-area="Admin" asp-controller="Patterns" asp-action="Index" class="list-group-item list-group-item-action py-3 text-primary">
+                        <i class="bi bi-grid-3x3 me-2"></i> Patterns
+                    </a>
+                    <a asp-area="Admin" asp-controller="Fits" asp-action="Index" class="list-group-item list-group-item-action py-3 text-primary">
+                        <i class="bi bi-rulers me-2"></i> Fits
+                    </a>
+                    <a asp-area="Admin" asp-controller="Styles" asp-action="Index" class="list-group-item list-group-item-action py-3 text-primary">
+                        <i class="bi bi-palette me-2"></i> Styles
+                    </a>
+                }
+            </div>
+            <div class="border-top">
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="list-group-item list-group-item-action py-3 w-100 text-start border-0 text-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title" id="profileSidebarLabel">Welcome!</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column p-0">
+            <div class="p-3">
+                <p class="text-muted">Please login or create an account to access your orders and account.</p>
+                <div class="d-grid gap-2">
+                    <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-primary">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                    </a>
+                    <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-outline-secondary">
+                        <i class="bi bi-person-plus me-1"></i> Register
+                    </a>
+                </div>
+            </div>
+            <div class="list-group list-group-flush border-top">
+                <button type="button" id="openShopMenuBtnGuest" class="list-group-item list-group-item-action py-3 d-flex justify-content-between align-items-center border-0 bg-transparent w-100 text-start">
+                    <span><i class="bi bi-bag me-2"></i> Shop</span>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <a asp-area="" asp-controller="Wishlist" asp-action="Index" class="list-group-item list-group-item-action py-3" data-requires-auth>
+                    <i class="bi bi-heart me-2"></i> Wishlist
+                </a>
+                <a asp-area="" asp-controller="Contact" asp-action="Index" class="list-group-item list-group-item-action py-3">
+                    <i class="bi bi-telephone me-2"></i> Contact Us
+                </a>
+            </div>
+        </div>
+    }
+    <!-- Dynamic Shop category drill-down panel -->
+    @* <div id="shopMenuPanel" class="offcanvas-body d-none flex-column p-0" style="position:absolute; top:0; left:0; right:0; bottom:0; background:#fff;"> *@
+        <div id="shopMenuPanel" class="d-none flex-column bg-white" style="position:absolute; inset:0; z-index:10;">
+        <div class="d-flex align-items-center border-bottom p-3">
+            <button type="button" id="shopBackBtn" class="btn btn-sm btn-link text-dark p-0 me-2">
+                <i class="bi bi-arrow-left fs-5"></i>
+            </button>
+            <span id="shopMenuTitle" class="fw-semibold">Shop</span>
+            <button type="button" class="btn-close ms-auto" id="shopCloseBtn" aria-label="Close"></button>
+        </div>
+        <div id="shopMenuList" class="list-group list-group-flush flex-grow-1" style="overflow-y:auto;"></div>
+    </div>
+</div>

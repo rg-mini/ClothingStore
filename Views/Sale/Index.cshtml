@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "Sale";
+    var products = ViewData["Products"] as List<ClothingStore.Models.Product> ?? new List<ClothingStore.Models.Product>();
+}
+
+<h2 class="mb-4">
+    <span class="badge bg-success me-2">Sale</span> Current Discounts
+</h2>
+
+@if (!products.Any())
+{
+    <p class="text-muted">No active sales right now — check back soon!</p>
+}
+else
+{
+    <div class="row product-grid">
+        <partial name="~/Views/Products/_ProductCards.cshtml" model="@products" />
+    </div>
+}

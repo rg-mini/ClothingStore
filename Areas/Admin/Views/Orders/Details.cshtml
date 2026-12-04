@@ -1,0 +1,56 @@
+﻿@model ClothingStore.Models.Order
+
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+
+<h2>Order #@Model.Id</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<p><strong>Customer:</strong> @Model.User?.FullName (@Model.User?.Email)</p>
+<p><strong>Shipping:</strong> @Model.ShippingAddress, @Model.ShippingCity, @Model.ShippingPostalCode</p>
+<p><strong>Placed:</strong> @Model.OrderDate.ToLocalTime().ToString("g")</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.OrderItems)
+        {
+            <tr>
+                <td>@item.ProductName</td>
+                <td>@item.Quantity</td>
+                <td>@item.UnitPrice.ToString("C")</td>
+                <td>@((item.UnitPrice * item.Quantity).ToString("C"))</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h5 class="text-end">Total: @Model.TotalAmount.ToString("C")</h5>
+
+<form asp-controller="Orders" asp-action="UpdateStatus" method="post" class="d-flex gap-2 align-items-end mt-4" style="max-width:400px;">
+    <input type="hidden" name="orderId" value="@Model.Id" />
+    <div class="flex-grow-1">
+        <label class="form-label">Update Status</label>
+        <select name="status" class="form-control">
+            @foreach (var status in Enum.GetValues<ClothingStore.Models.OrderStatus>())
+            {
+                <option value="@status" selected="@(status == Model.Status)">@status</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Update</button>
+</form>
+
+<a asp-controller="Orders" asp-action="Index" class="btn btn-link mt-3">← Back to Orders</a>

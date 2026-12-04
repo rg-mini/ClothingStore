@@ -1,0 +1,30 @@
+﻿@*
+    Generic infinite-scroll wrapper. Usage from any page:
+
+    <partial name="_InfiniteScroll" model="@(new InfiniteScrollViewModel {
+        LoadMoreUrl = Url.Action("LoadMore", "Products", new { search = search, categoryId = categoryId }),
+        HasMore = Model.HasMore,
+        ItemsHtml = <rendered via a child partial, see Products/Index.cshtml>
+    })" />
+*@
+@model ClothingStore.ViewModels.InfiniteScrollViewModel
+
+<div data-infinite-scroll
+     data-url="@Model.LoadMoreUrl"
+     data-page="1"
+     data-has-more="@Model.HasMore.ToString().ToLower()">
+
+    <div data-role="items">
+        @Html.Raw(Model.ItemsHtml)
+    </div>
+
+    <div data-role="sentinel" style="height:1px;"></div>
+
+    <div data-role="loading" style="display:none;" class="text-center text-muted py-3">
+        Loading more...
+    </div>
+
+    <div data-role="end" style="display:none;" class="text-center text-muted py-3">
+        No more items.
+    </div>
+</div>

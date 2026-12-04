@@ -1,0 +1,34 @@
+﻿@model ClothingStore.ViewModels.ProductViewModel
+
+@if (Model.ExistingImages.Any())
+{
+    <div class="mb-3">
+        <label class="form-label">Current pictures</label>
+        <div class="d-flex flex-wrap gap-3">
+            @foreach (var img in Model.ExistingImages)
+            {
+                <div class="border rounded p-2" style="width:130px;">
+                    <img src="@img.ImageUrl" alt="" style="width:100%;height:100px;object-fit:cover;" />
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="radio" name="PrimaryImageId" id="primary-@img.Id"
+                               value="@img.Id" checked="@(Model.PrimaryImageId == img.Id)" />
+                        <label class="form-check-label small" for="primary-@img.Id">Main picture</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="RemoveImageIds" id="remove-@img.Id"
+                               value="@img.Id" checked="@Model.RemoveImageIds.Contains(img.Id)" />
+                        <label class="form-check-label small text-danger" for="remove-@img.Id">Remove</label>
+                    </div>
+                </div>
+            }
+        </div>
+        <small class="text-muted">If you remove the main picture without choosing another, the first remaining picture becomes the main one.</small>
+    </div>
+}
+
+<div class="mb-3">
+    <label class="form-label">@(Model.ExistingImages.Any() ? "Add more pictures" : "Product pictures")</label>
+    <input type="file" name="ImageFiles" id="ImageFiles" class="form-control" accept=".jpg,.jpeg,.png,.webp,.gif" multiple />
+    <small class="text-muted">Up to 8 pictures per product, 4 MB each (JPG, PNG, WEBP or GIF). For a new product the first picture becomes the main one.</small>
+    <span asp-validation-for="ImageFiles" class="text-danger d-block"></span>
+</div>

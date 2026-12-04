@@ -1,0 +1,14 @@
+﻿@model ClothingStore.ViewModels.EmptyStateViewModel
+
+<div class="empty-state">
+    <div class="empty-state-icon"><i class="bi @Model.Icon"></i></div>
+    <h3 class="empty-state-title">@Model.Title</h3>
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <p class="empty-state-text">@Model.Message</p>
+    }
+    @if (!string.IsNullOrEmpty(Model.ButtonText) && !string.IsNullOrEmpty(Model.ButtonUrl))
+    {
+        <a href="@Model.ButtonUrl" class="btn btn-primary">@Model.ButtonText</a>
+    }
+</div>

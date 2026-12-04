@@ -1,0 +1,23 @@
+﻿@model ClothingStore.Services.BrandInfo
+
+<div id="siteLoader" class="site-loader is-visible" role="status" aria-live="polite" aria-label="Loading">
+    <div class="site-loader-inner">
+        <div class="site-loader-mark">
+            <svg class="site-loader-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="site-loader-ring-track" cx="60" cy="60" r="54" />
+                <circle class="site-loader-ring-arc" cx="60" cy="60" r="54" />
+            </svg>
+            @if (!string.IsNullOrEmpty(Model.LogoUrl))
+            {
+                <img src="@Model.LogoUrl" alt="" class="site-loader-logo" width="120" height="120" decoding="async" fetchpriority="high" />
+            }
+            else
+            {
+                <span class="site-loader-text" aria-hidden="true">CLOTHING<span>STORE</span></span>
+            }
+        </div>
+
+        <p id="siteLoaderStatement" class="site-loader-statement" aria-hidden="true">Fashion awaits you.</p>
+        <span class="visually-hidden">Loading, please wait</span>
+    </div>
+</div>

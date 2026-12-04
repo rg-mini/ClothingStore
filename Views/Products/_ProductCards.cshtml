@@ -1,0 +1,168 @@
+﻿@using ClothingStore.Models.Sales
+@using ClothingStore.Services
+@using System.Text.RegularExpressions
+
+@model IEnumerable<ClothingStore.Models.Product>
+
+@{
+    var wishlistedIds = ViewData["WishlistedProductIds"] as HashSet<int> ?? new HashSet<int>();
+    var activeCampaigns = ViewData["ActiveCampaigns"] as List<SaleCampaign> ?? new List<SaleCampaign>();
+    var pricingService = new PricingService();
+    var hexPattern = new Regex("^#[0-9A-Fa-f]{6}$");
+    const int MaxSwatches = 5;
+    const int MaxSizes = 6;
+    const int MaxCardPictures = 4;
+
+    string idPrefix = ViewData["CardIdPrefix"] as string ?? "";
+
+}
+
+@foreach (var product in Model)
+{
+    bool isWishlisted = wishlistedIds.Contains(product.Id);
+    bool isAvailable = ProductAvailability.IsAvailable(product);
+    string imageState = isAvailable ? "" : "img-unavailable";
+    var pricing = pricingService.GetPricing(product, activeCampaigns);
+
+    var cardPictures = product.Images
+        .OrderByDescending(i => i.IsPrimary).ThenBy(i => i.DisplayOrder).ThenBy(i => i.Id)
+        .Select(i => i.ImageUrl).Take(MaxCardPictures).ToList();
+    if (!cardPictures.Any() && !string.IsNullOrEmpty(product.ImageUrl)) cardPictures.Add(product.ImageUrl);
+    string carouselId = $"{idPrefix}card-pictures-{product.Id}";
+
+    var colorChips = product.Variants
+        .Where(v => v.ColorMaster != null)
+        .GroupBy(v => v.ColorMaster!.Id)
+        .Select(g => new
+        {
+            Name = g.First().ColorMaster!.Name,
+            Hex = g.First().ColorMaster!.HexCode,
+            InStock = g.Any(v => v.Stock > 0)
+        })
+        .OrderByDescending(c => c.InStock).ThenBy(c => c.Name)
+        .ToList();
+
+    var sizeChips = product.Variants
+        .Where(v => v.SizeMaster != null)
+        .GroupBy(v => v.SizeMaster!.Id)
+        .Select(g => new
+        {
+            Name = g.First().SizeMaster!.Name,
+            Order = g.First().SizeMaster!.DisplayOrder,
+            InStock = g.Any(v => v.Stock > 0)
+        })
+        .OrderBy(s => s.Order).ThenBy(s => s.Name)
+        .ToList();
+
+    <div class="col-6 col-md-4 col-lg-3 mb-4 product-card-wrapper">
+        <div class="card h-100 position-relative">
+            @if (cardPictures.Count > 1)
+            {
+                <div id="@carouselId" class="carousel slide card-image-carousel">
+                    <div class="carousel-inner">
+                        @for (int i = 0; i < cardPictures.Count; i++)
+                        {
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
+                                <img src="@cardPictures[i]" class="d-block w-100 product-card-img @imageState" alt="@product.Name, picture @(i + 1)"
+                                     loading="@(i == 0 ? "eager" : "lazy")" />
+                            </div>
+                        }
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#@carouselId" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous picture</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#@carouselId" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next picture</span>
+                    </button>
+                </div>
+            }
+            else if (cardPictures.Count == 1)
+            {
+                <img src="@cardPictures[0]" class="card-img-top product-card-img @imageState" alt="@product.Name" />
+            }
+            else
+            {
+                <div class="bg-light text-center py-5 text-muted product-card-noimg">No Image</div>
+            }
+
+            <button type="button"
+                    class="btn btn-wishlist wishlist-btn"
+                    data-product-id="@product.Id"
+                    data-wishlisted="@(isWishlisted ? "true" : "false")"
+                    data-variant="icon"
+                    title="@(isWishlisted ? "Remove from wishlist" : "Add to wishlist")"
+                    aria-label="@(isWishlisted ? "Remove from wishlist" : "Add to wishlist")">
+                <i class="bi @(isWishlisted ? "bi-heart-fill text-danger" : "bi-heart")"></i>
+            </button>
+
+            <button type="button" class="btn btn-similar similar-btn" data-product-id="@product.Id"
+                    title="Show similar items" aria-label="Show similar items">
+                <i class="bi bi-stars"></i>
+            </button>
+
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">
+                    @product.Name
+                    @if (!isAvailable)
+                    {
+                        <span class="visually-hidden">(currently unavailable)</span>
+                    }
+                </h5>
+                <p class="card-text text-muted mb-2">@product.Category?.Name</p>
+                @if (pricing.IsOnSale)
+                {
+                    <p class="card-text mb-1">
+                        <span class="text-decoration-line-through text-muted small">@pricing.OriginalPrice.ToString("C")</span>
+                        <span class="fw-bold text-success ms-1">@pricing.FinalPrice.ToString("C")</span>
+                        <span class="badge bg-success ms-1">-@pricing.DiscountPercentage%</span>
+                    </p>
+                }
+                else
+                {
+                    <p class="card-text fw-bold mb-1">@product.Price.ToString("C")</p>
+                }
+
+                <div class="card-colors" aria-hidden="@(colorChips.Any() ? "false" : "true")">
+                    @foreach (var c in colorChips.Take(MaxSwatches))
+                    {
+                        string? hex = c.Hex != null && hexPattern.IsMatch(c.Hex) ? c.Hex : null;
+                        <span class="color-swatch @(hex == null ? "color-swatch-nohex" : "") @(c.InStock ? "" : "swatch-soldout")"
+                              style="@(hex != null ? $"background-color:{hex}" : "")"
+                              title="@(c.Name + (c.InStock ? "" : " (sold out)"))"></span>
+                    }
+                    @if (colorChips.Count > MaxSwatches)
+                    {
+                        <span class="small text-muted">+@(colorChips.Count - MaxSwatches)</span>
+                    }
+                </div>
+
+                <div class="card-sizes" aria-hidden="@(sizeChips.Any() ? "false" : "true")">
+                    @foreach (var s in sizeChips.Take(MaxSizes))
+                    {
+                        <span class="size-chip @(s.InStock ? "" : "size-chip-soldout")" title="@(s.Name + (s.InStock ? "" : " (sold out)"))">@s.Name</span>
+                    }
+                    @if (sizeChips.Count > MaxSizes)
+                    {
+                        <span class="small text-muted">+@(sizeChips.Count - MaxSizes)</span>
+                    }
+                </div>
+
+                <div class="d-flex gap-2 mt-auto">
+                    @if (product.IsActive)
+                    {
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="btn btn-primary btn-sm flex-grow-1">View Details</a>
+                        <button type="button" class="btn btn-outline-dark btn-sm cart-quick-add-btn" data-product-id="@product.Id" title="Add to cart" aria-label="Add to cart">
+                            <i class="bi bi-cart-plus"></i>
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-secondary btn-sm flex-grow-1" disabled>Unavailable</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,368 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* Infinite-scroll skeleton loading cards */
+.skeleton-card {
+    background: #f0f0f0;
+    border-radius: 0.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 220px;
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+    .skeleton-card img {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        opacity: 0.4;
+    }
+
+@keyframes skeleton-pulse {
+    0% {
+        opacity: 0.6;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.6;
+    }
+}
+
+
+/* Reusable +/- quantity selector */
+.quantity-selector {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+    .quantity-selector .quantity-input {
+        width: 45px;
+        text-align: center;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    .quantity-selector .quantity-minus,
+    .quantity-selector .quantity-plus {
+        line-height: 1;
+        padding: 0.25rem 0.5rem;
+    }
+
+/* Product card wishlist + quick add-to-cart buttons */
+.btn-wishlist {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    padding: 0;
+}
+
+    .btn-wishlist:hover {
+        background: #fff;
+    }
+
+    .btn-wishlist i {
+        font-size: 1rem;
+    }
+
+.cart-quick-add-btn {
+    flex-shrink: 0;
+}
+
+/* Profile sidebar */
+#profileSidebar {
+    width: 320px;
+}
+
+@media (max-width: 400px) {
+    #profileSidebar {
+        width: 90vw;
+    }
+}
+
+#profileSidebar .list-group-item-action:hover {
+    background-color: #f8f9fa;
+}
+
+/* Navbar cart/wishlist count badges */
+.navbar-count-badge {
+    position: absolute;
+    top: -2px;
+    right: -6px;
+    font-size: 0.65rem;
+    padding: 0.25em 0.4em;
+    min-width: 1.2em;
+}
+/*---------------------*/
+/* Reusable color swatch (admin color list now; storefront swatches reuse it later) */
+.color-swatch {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid #ccc;
+    vertical-align: middle;
+}
+
+.color-swatch-lg {
+    width: 40px;
+    height: 40px;
+}
+/* Product details: size boxes and color swatches */
+.variant-choice {
+    position: relative;
+}
+
+/* Visually hidden but still focusable and keyboard-operable */
+.variant-radio {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.size-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #adb5bd;
+    border-radius: 6px;
+    background: #fff;
+    color: #212529;
+    cursor: pointer;
+    user-select: none;
+}
+
+    .size-box:hover {
+        border-color: var(--bs-primary);
+    }
+
+.variant-radio:checked + .size-box {
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: #fff;
+}
+
+.variant-radio:disabled + .size-box {
+    opacity: .4;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    background: #f8f9fa;
+}
+
+.color-choice {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 56px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.variant-radio:checked + .color-choice .color-swatch {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--bs-primary);
+}
+
+.variant-radio:disabled + .color-choice {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+    .variant-radio:disabled + .color-choice .color-swatch {
+        background-image: linear-gradient(to top right, transparent calc(50% - 1px), #6c757d calc(50% - 1px), #6c757d calc(50% + 1px), transparent calc(50% + 1px));
+    }
+
+.variant-radio:focus-visible + .size-box,
+.variant-radio:focus-visible + .color-choice .color-swatch {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+/* Used when a color has no valid hex code yet */
+.color-swatch-nohex {
+    background: repeating-linear-gradient(45deg, #e9ecef, #e9ecef 4px, #f8f9fa 4px, #f8f9fa 8px);
+}
+/* Product card: fixed-height color and size rows so every card lines up */
+.card-colors {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    height: 28px;
+    overflow: hidden;
+}
+
+    .card-colors .color-swatch {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 auto;
+    }
+
+.card-sizes {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    height: 26px;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+
+.size-chip {
+    flex: 0 0 auto;
+    min-width: 26px;
+    padding: 1px 6px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    text-align: center;
+    color: #343a40;
+}
+
+.size-chip-soldout {
+    color: #adb5bd;
+    text-decoration: line-through;
+    border-style: dashed;
+}
+
+/* Color with no stock at all: dimmed with a diagonal strike */
+.swatch-soldout {
+    opacity: .45;
+    background-image: linear-gradient(to top right, transparent calc(50% - 1px), #6c757d calc(50% - 1px), #6c757d calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+/* Product details gallery */
+.product-gallery-main {
+    width: 100%;
+    max-height: 520px;
+    object-fit: contain;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.gallery-thumb {
+    padding: 0;
+    width: 64px;
+    height: 64px;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    overflow: hidden;
+    background: none;
+    cursor: pointer;
+}
+
+    .gallery-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .gallery-thumb:hover {
+        border-color: #adb5bd;
+    }
+
+    .gallery-thumb.active {
+        border-color: var(--bs-primary);
+    }
+
+    .gallery-thumb:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+
+/* Product card picture carousel */
+.card-image-carousel {
+    overflow: hidden;
+    border-top-left-radius: var(--bs-card-inner-border-radius);
+    border-top-right-radius: var(--bs-card-inner-border-radius);
+}
+
+    .card-image-carousel .carousel-control-prev,
+    .card-image-carousel .carousel-control-next {
+        width: 2.5rem;
+        opacity: 1;
+    }
+
+    .card-image-carousel .carousel-control-prev-icon,
+    .card-image-carousel .carousel-control-next-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+        background-size: 55%;
+        background-color: rgba(0, 0, 0, .45);
+        border-radius: 50%;
+    }
+
+@media (hover: hover) {
+    /* Desktop: arrows appear on hover or keyboard focus. Touch devices always show them. */
+    .card-image-carousel .carousel-control-prev,
+    .card-image-carousel .carousel-control-next {
+        opacity: 0;
+        transition: opacity .15s;
+    }
+
+    .card-image-carousel:hover .carousel-control-prev,
+    .card-image-carousel:hover .carousel-control-next,
+    .card-image-carousel:focus-within .carousel-control-prev,
+    .card-image-carousel:focus-within .carousel-control-next {
+        opacity: 1;
+    }
+}
+
+/* Unavailable products: only the picture is faded. Layout, text and buttons are untouched. */
+.img-unavailable {
+    opacity: .45;
+    filter: grayscale(60%);
+    /* For a subtle blur as well: filter: grayscale(60%) blur(1px); */
+}

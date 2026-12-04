@@ -1,0 +1,47 @@
+﻿@model ClothingStore.Models.Product
+
+@{
+    ViewData["Title"] = "Delete Product";
+    int orderCount = ViewBag.OrderCount ?? 0;
+}
+
+<h2>Delete Product</h2>
+
+@if (orderCount > 0)
+{
+    <div class="alert alert-danger">
+        <strong>@Model.Name</strong> appears in <strong>@orderCount</strong> past order(s), so it can't be deleted.
+        To remove it from the shop and keep your order history, <a asp-action="Edit" asp-route-id="@Model.Id">edit it</a>
+        and untick <em>Active</em>.
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        Are you sure you want to delete <strong>@Model.Name</strong>? This cannot be undone.
+    </div>
+}
+
+<dl class="row">
+    <dt class="col-sm-2">Name</dt>
+    <dd class="col-sm-10">@Model.Name</dd>
+
+    <dt class="col-sm-2">Category</dt>
+    <dd class="col-sm-10">@(Model.Category?.Name ?? "—")</dd>
+
+    <dt class="col-sm-2">Price</dt>
+    <dd class="col-sm-10">@Model.Price.ToString("C")</dd>
+</dl>
+
+@if (orderCount > 0)
+{
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+}
+else
+{
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a asp-action="Index" class="btn btn-link">Cancel</a>
+    </form>
+}

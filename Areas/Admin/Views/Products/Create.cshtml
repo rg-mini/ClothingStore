@@ -1,0 +1,110 @@
+﻿@model ClothingStore.ViewModels.ProductViewModel
+
+@{
+    ViewData["Title"] = "Add Product";
+}
+
+<h2>Add Product</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SKU" class="form-label"></label>
+        <input asp-for="SKU" class="form-control" />
+        <span asp-validation-for="SKU" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StockQuantity" class="form-label"></label>
+        <input asp-for="StockQuantity" class="form-control" />
+        <span asp-validation-for="StockQuantity" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" class="form-control">
+            <option value="">-- Select Category --</option>
+            @foreach (var cat in Model.Categories)
+            {
+                <option value="@cat.Id">@cat.Name</option>
+            }
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="FabricId" class="form-label">Fabric</label>
+        <select asp-for="FabricId" asp-items="ViewBag.FabricOptions" class="form-select">
+            <option value="">-- Not specified --</option>
+        </select>
+        <span asp-validation-for="FabricId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PatternId" class="form-label">Pattern</label>
+        <select asp-for="PatternId" asp-items="ViewBag.PatternOptions" class="form-select">
+            <option value="">-- Not specified --</option>
+        </select>
+        <span asp-validation-for="PatternId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="FitId" class="form-label">Fit</label>
+        <select asp-for="FitId" asp-items="ViewBag.FitOptions" class="form-select">
+            <option value="">-- Not specified --</option>
+        </select>
+        <span asp-validation-for="FitId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StyleId" class="form-label">Style</label>
+        <select asp-for="StyleId" asp-items="ViewBag.StyleOptions" class="form-select">
+            <option value="">-- Not specified --</option>
+        </select>
+        <span asp-validation-for="StyleId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="TargetAudience" class="form-label"></label>
+        <select asp-for="TargetAudience" asp-items="Html.GetEnumSelectList<ClothingStore.Models.TargetAudience>()" class="form-control">
+            <option value="">-- Select Target Audience --</option>
+        </select>
+        <span asp-validation-for="TargetAudience" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3 form-check">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+    <div class="mb-3 form-check">
+        <input asp-for="IsFeatured" class="form-check-input" />
+        <label asp-for="IsFeatured" class="form-check-label"></label>
+    </div>
+    <partial name="_ProductImagesFields" model="Model" />
+
+    <button type="submit" class="btn btn-primary">Save Product</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

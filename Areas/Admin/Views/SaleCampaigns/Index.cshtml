@@ -1,0 +1,67 @@
+﻿@model IEnumerable<ClothingStore.Models.Sales.SaleCampaign>
+@using ClothingStore.Models.Sales
+
+@{
+    ViewData["Title"] = "Sale Campaigns";
+}
+
+<h2>Sale Campaigns</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<p><a asp-action="Create" class="btn btn-primary">+ Create Campaign</a></p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Discount</th>
+            <th>Applies To</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            string appliesTo = c.ApplyToType switch
+            {
+                ApplyToType.AllProducts => "All Products",
+                ApplyToType.Category => c.Category?.Name ?? "Category",
+                ApplyToType.SelectedProducts => "Selected Products",
+                _ => "—"
+            };
+
+            string badgeClass = c.Status switch
+            {
+                CampaignStatus.Active => "bg-success",
+                CampaignStatus.Scheduled => "bg-info",
+                CampaignStatus.Expired => "bg-secondary",
+                _ => "bg-dark"
+            };
+
+            <tr>
+                <td>@c.Name</td>
+                <td>@c.DiscountPercentage%</td>
+                <td>@appliesTo</td>
+                <td>@c.StartDate.ToString("MMM d, yyyy")</td>
+                <td>@c.EndDate.ToString("MMM d, yyyy")</td>
+                <td><partial name="_StatusBadge" model="@(c.Status.ToString())" /></td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-secondary">Edit</a>
+                    <form asp-action="ToggleActive" asp-route-id="@c.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(c.IsActive ? "Deactivate" : "Activate")</button>
+                    </form>
+                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

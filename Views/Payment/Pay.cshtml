@@ -1,0 +1,115 @@
+﻿@model ClothingStore.ViewModels.PayViewModel
+
+@{
+    ViewData["Title"] = "Payment";
+    var cfg = new
+    {
+        key = Model.KeyId,
+        amount = Model.AmountPaise,
+        currency = Model.Currency,
+        razorpayOrderId = Model.RazorpayOrderId,
+        orderId = Model.OrderId,
+        name = Model.StoreName,
+        prefill = new { name = Model.CustomerName, email = Model.CustomerEmail, contact = Model.CustomerPhone }
+    };
+}
+
+<h2>Complete your payment</h2>
+
+<div class="card card-gold-accent" style="max-width:520px;">
+    <div class="card-body">
+        <p class="mb-1 text-muted">Order #@Model.OrderId</p>
+        <h3 class="mb-3">@Model.AmountDisplay</h3>
+
+        <div id="payMessage" class="alert d-none" role="alert" aria-live="polite"></div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="payNowBtn" class="btn btn-primary"><i class="bi bi-shield-lock"></i> Pay now</button>
+
+            <form asp-controller="Payment" asp-action="Cancel" method="post" data-no-loader>
+                <input type="hidden" name="orderId" value="@Model.OrderId" />
+                <button type="submit" class="btn btn-outline-danger">Cancel order</button>
+            </form>
+        </div>
+
+        <p class="small text-muted mt-3 mb-0">UPI, cards and net banking are supported. Your card details go straight to Razorpay and never touch this site.</p>
+        @if (Model.IsTest)
+        {
+            <p class="small text-warning-emphasis mt-2 mb-0"><i class="bi bi-flask"></i> Test mode: no real money is charged.</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        (function () {
+            const cfg = @Json.Serialize(cfg);
+            const btn = document.getElementById('payNowBtn');
+            const box = document.getElementById('payMessage');
+            let finished = false;
+
+            function say(text, type) {
+                box.className = 'alert alert-' + type;
+                box.textContent = text;
+            }
+
+            async function confirmPayment(resp) {
+                finished = true;
+                btn.disabled = true;
+                say('Confirming your payment...', 'info');
+                try {
+                    const r = await postJson('/Payment/Verify', {
+                        razorpay_payment_id: resp.razorpay_payment_id,
+                        razorpay_order_id: resp.razorpay_order_id,
+                        razorpay_signature: resp.razorpay_signature
+                    });
+                    if (!r) return;
+                    if (r.success) { window.location.href = r.redirectUrl; return; }
+                    say(r.message || 'We could not confirm your payment.', r.pending ? 'warning' : 'danger');
+                    btn.disabled = !!r.pending;
+                    finished = !!r.pending;
+                } catch (e) {
+                    say('We could not confirm your payment. Please check My Orders before paying again.', 'warning');
+                }
+            }
+
+            function openCheckout() {
+                finished = false;
+                const rzp = new Razorpay({
+                    key: cfg.key,
+                    amount: cfg.amount,
+                    currency: cfg.currency,
+                    order_id: cfg.razorpayOrderId,
+                    name: cfg.name,
+                    description: 'Order #' + cfg.orderId,
+                    prefill: cfg.prefill,
+                    theme: { color: '#142B4A' },
+                    handler: confirmPayment,
+                    modal: {
+                        ondismiss: function () {
+                            if (!finished) say('The payment window was closed. You can try again, or cancel the order.', 'warning');
+                        }
+                    }
+                });
+
+                rzp.on('payment.failed', async function (r) {
+                    const err = (r && r.error) || {};
+                    say((err.description || 'The payment failed.') + ' You can try again.', 'danger');
+                    try {
+                        await postJson('/Payment/Failed', {
+                            razorpay_order_id: (err.metadata && err.metadata.order_id) || cfg.razorpayOrderId,
+                            razorpay_payment_id: (err.metadata && err.metadata.payment_id) || '',
+                            reason: err.description || ''
+                        });
+                    } catch (e) { /* the page already told the customer */ }
+                });
+
+                rzp.open();
+            }
+
+            btn.addEventListener('click', openCheckout);
+            window.addEventListener('load', openCheckout);   // opens straight away after checkout
+        })();
+    </script>
+}

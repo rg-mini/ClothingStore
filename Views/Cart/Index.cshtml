@@ -1,0 +1,128 @@
+﻿@using ClothingStore.Models.Sales
+@model IEnumerable<ClothingStore.Models.CartItem>
+
+@{
+    ViewData["Title"] = "My Cart";
+    var pricingByProductId = ViewData["Pricing"] as Dictionary<int, DiscountResult> ?? new Dictionary<int, DiscountResult>();
+
+    decimal GetEffectivePrice(ClothingStore.Models.Product? product)
+    {
+        if (product is null) return 0;
+        return pricingByProductId.TryGetValue(product.Id, out var pricing) ? pricing.FinalPrice : product.Price;
+    }
+
+    decimal total = Model.Sum(c => GetEffectivePrice(c.Product) * c.Quantity);
+    var problems = ViewData["Problems"] as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var available = ViewData["Available"] as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<h2>My Cart</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (!Model.Any())
+{
+    var empty = new ClothingStore.ViewModels.EmptyStateViewModel
+    {
+        Icon = "bi-cart3",
+        Title = "Your cart is empty",
+        Message = "Looks like you haven't added anything yet.",
+        ButtonText = "Continue shopping",
+        ButtonUrl = Url.Action("Index", "Products", new { area = "" })
+    };
+    <partial name="_EmptyState" model="empty" />
+}
+else
+{
+    <table class="table align-middle cart-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var line = item.Product?.Variants.FirstOrDefault(v => v.Id == item.VariantId);
+                var lineLabel = string.Join(" / ", new[] { line?.Size ?? item.Size, line?.Color ?? item.Color }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                int maxQty = available.TryGetValue(item.Id, out var avail) ? avail : 0;
+                string? problem;
+                problems.TryGetValue(item.Id, out problem);
+                var itemPricing = item.Product != null && pricingByProductId.TryGetValue(item.Product.Id, out var p) ? p : null;
+
+                <tr>
+                    <td data-label="">
+                        <div class="d-flex align-items-center">
+                            @if (!string.IsNullOrEmpty(item.Product?.ImageUrl))
+                            {
+                                <img src="@item.Product.ImageUrl" alt="" style="width:64px;height:64px;object-fit:cover;" class="me-2 flex-shrink-0" />
+                            }
+                            <div class="min-w-0">
+                                <div>@item.Product?.Name</div>
+                                @if (lineLabel != "")
+                                {
+                                    <small class="text-muted d-block">@lineLabel</small>
+                                }
+                                @if (problem != null)
+                                {
+                                    <small class="text-danger d-block">@problem</small>
+                                }
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Price">
+                        @if (itemPricing != null && itemPricing.IsOnSale)
+                        {
+                            <span class="text-decoration-line-through text-muted small d-block">@itemPricing.OriginalPrice.ToString("C")</span>
+                            <span class="text-success fw-bold">@itemPricing.FinalPrice.ToString("C")</span>
+                        }
+                        else
+                        {
+                            @item.Product?.Price.ToString("C")
+                        }
+                    </td>
+                    <td data-label="Quantity" class="cart-qty-cell">
+                        <form asp-controller="Cart" asp-action="UpdateQuantity" method="post">
+                            <input type="hidden" name="cartItemId" value="@item.Id" />
+                            <div class="quantity-selector" data-max="@maxQty">
+                                <button type="button" class="btn btn-sm btn-outline-secondary quantity-minus" aria-label="Decrease quantity">−</button>
+                                <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control form-control-sm quantity-input" aria-label="Quantity" />
+                                <button type="button" class="btn btn-sm btn-outline-secondary quantity-plus" aria-label="Increase quantity">+</button>
+                            </div>
+                        </form>
+                    </td>
+                    <td data-label="Subtotal">@((GetEffectivePrice(item.Product) * item.Quantity).ToString("C"))</td>
+                    <td data-label="">
+                        <form asp-controller="Cart" asp-action="Remove" method="post">
+                            <input type="hidden" name="cartItemId" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="text-end cart-summary">
+        <h4>Total: @total.ToString("C")</h4>
+        @if (problems.Any())
+        {
+            <p class="text-danger small mb-2">Please fix the items marked above before checking out.</p>
+            <button type="button" class="btn btn-primary" disabled>Proceed to Checkout</button>
+        }
+        else
+        {
+            <a asp-controller="Checkout" asp-action="Index" class="btn btn-primary">Proceed to Checkout</a>
+        }
+    </div>
+}

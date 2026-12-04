@@ -1,0 +1,367 @@
+﻿@model ClothingStore.Models.Product
+@using ClothingStore.Models.Sales
+@using System.Text.RegularExpressions
+@using ClothingStore.Services
+
+@{
+    ViewData["Title"] = Model.Name;
+
+    var wishlistedIds = ViewData["WishlistedProductIds"] as HashSet<int> ?? new HashSet<int>();
+    bool isWishlisted = wishlistedIds.Contains(Model.Id);
+    var pricing = ViewData["Pricing"] as ClothingStore.Models.Sales.DiscountResult;
+
+    // ----- Variant data (sizes and colors come from the master tables) -----
+    var variants = Model.Variants.ToList();
+    bool hasVariants = variants.Any();
+    bool hasSizes = variants.Any(v => v.SizeId.HasValue);
+    bool hasColors = variants.Any(v => v.ColorId.HasValue);
+    bool optionsBroken = hasVariants && !hasSizes && !hasColors;   // legacy rows with no master links
+    int totalVariantStock = variants.Sum(v => v.Stock);
+    var hexPattern = new Regex("^#[0-9A-Fa-f]{6}$");
+
+    var sizeOptions = variants.Where(v => v.SizeMaster != null).Select(v => v.SizeMaster!)
+        .DistinctBy(s => s.Id).OrderBy(s => s.DisplayOrder).ThenBy(s => s.Name).ToList();
+    var colorOptions = variants.Where(v => v.ColorMaster != null).Select(v => v.ColorMaster!)
+        .DistinctBy(c => c.Id).OrderBy(c => c.Name).ToList();
+
+    var variantData = variants.Select(v => new { id = v.Id, sizeId = v.SizeId, colorId = v.ColorId, stock = v.Stock }).ToList();
+
+    // With variants, the cap comes from the chosen variant (set by script). Without, from product stock.
+    int? maxQty = hasVariants ? null : Model.StockQuantity;
+    bool addDisabled = hasVariants ? true : Model.StockQuantity == 0;
+
+    // Pictures: main first, then the others. Falls back to the single legacy picture.
+    var gallery = Model.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.DisplayOrder).ThenBy(i => i.Id)
+        .Select(i => i.ImageUrl).ToList();
+    if (!gallery.Any() && !string.IsNullOrEmpty(Model.ImageUrl)) gallery.Add(Model.ImageUrl);
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show py-2 mb-3" role="alert">
+        <i class="bi bi-check-circle me-1"></i>
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show py-2 mb-3" role="alert">
+        <i class="bi bi-exclamation-circle me-1"></i>
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<div class="row">
+    <div class="col-md-5">
+        @if (gallery.Any())
+        {
+            <img id="mainProductImage" src="@gallery[0]"
+                 class="img-fluid product-gallery-main @(ProductAvailability.IsAvailable(Model) ? "" : "img-unavailable")"
+                 alt="@Model.Name" />
+            @if (gallery.Count > 1)
+            {
+                <div class="gallery-thumbs-scroll mt-2" role="group" aria-label="Product pictures">
+                    @for (int i = 0; i < gallery.Count; i++)
+                    {
+                        <button type="button" class="gallery-thumb @(i == 0 ? "active" : "")" data-src="@gallery[i]"
+                                aria-label="Show picture @(i + 1) of @gallery.Count" aria-pressed="@(i == 0 ? "true" : "false")">
+                            <img src="@gallery[i]" alt="" loading="lazy" />
+                        </button>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="bg-light text-center py-5 text-muted">No Image</div>
+        }
+    </div>
+    <div class="col-md-7">
+        <h2>@Model.Name</h2>
+        <p class="text-muted">@Model.Category?.Name</p>
+        @if (pricing != null && pricing.IsOnSale)
+        {
+            <h4>
+                <span class="text-decoration-line-through text-muted fs-6">@pricing.OriginalPrice.ToString("C")</span>
+                <span class="text-success ms-2">@pricing.FinalPrice.ToString("C")</span>
+                <span class="badge bg-success ms-2">@pricing.DiscountPercentage% OFF</span>
+            </h4>
+        }
+        else
+        {
+            <h4>@Model.Price.ToString("C")</h4>
+        }
+
+        <p>@Model.Description</p>
+
+        @if (!hasVariants && Model.StockQuantity > 0)
+        {
+            <p id="stockInfo" class="text-success">In Stock (@Model.StockQuantity available)</p>
+        }
+        else if (!hasVariants)
+        {
+            <p id="stockInfo" class="text-danger">Out of Stock</p>
+        }
+        else if (totalVariantStock > 0)
+        {
+            <p id="stockInfo" class="text-muted" aria-live="polite">Select your options to see availability.</p>
+        }
+        else
+        {
+            <p id="stockInfo" class="text-danger">Out of Stock</p>
+        }
+
+        @if (optionsBroken)
+        {
+            <div class="alert alert-warning py-2">This product's options are being updated. Please check back soon.</div>
+        }
+
+        <form id="addToCartForm" asp-controller="Cart" asp-action="AddToCart" method="post" data-requires-auth>
+            <input type="hidden" name="productId" value="@Model.Id" />
+            @if (hasVariants)
+            {
+                <input type="hidden" name="variantId" id="variantIdInput" value="" />
+            }
+
+            @if (hasSizes)
+            {
+                <div class="mb-3">
+                    <div class="mb-1">
+                        <span class="form-label fw-semibold">Size</span>
+                        <span class="small text-muted ms-1" id="selectedSizeLabel"></span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Size">
+                        @foreach (var s in sizeOptions)
+                        {
+                            <div class="variant-choice">
+                                <input type="radio" class="variant-radio size-radio" name="sizeChoice" id="size-@s.Id" value="@s.Id" data-name="@s.Name" />
+                                <label class="size-box" for="size-@s.Id" title="@s.Name">@s.Name</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (hasColors)
+            {
+                <div class="mb-3">
+                    <div class="mb-1">
+                        <span class="form-label fw-semibold">Color</span>
+                        <span class="small text-muted ms-1" id="selectedColorLabel"></span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3" role="radiogroup" aria-label="Color">
+                        @foreach (var c in colorOptions)
+                        {
+                            string? hex = c.HexCode != null && hexPattern.IsMatch(c.HexCode) ? c.HexCode : null;
+                            <div class="variant-choice">
+                                <input type="radio" class="variant-radio color-radio" name="colorChoice" id="color-@c.Id" value="@c.Id" data-name="@c.Name" />
+                                <label class="color-choice" for="color-@c.Id" title="@c.Name">
+                                    @if (hex != null)
+                                    {
+                                        <span class="color-swatch color-swatch-lg" style="background-color:@hex"></span>
+                                    }
+                                    else
+                                    {
+                                        <span class="color-swatch color-swatch-lg color-swatch-nohex"></span>
+                                    }
+                                    <span class="color-name small">@c.Name</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (hasVariants)
+            {
+                <div class="mb-3">
+                    <span id="variantHint" class="small text-muted" aria-live="polite"></span>
+                    <button type="button" id="clearVariantBtn" class="btn btn-link btn-sm p-0 ms-2 d-none">Clear selection</button>
+                </div>
+            }
+
+            <div class="mb-3" style="max-width:150px;">
+                <label class="form-label">Quantity</label>
+                <div class="quantity-selector" data-auto-submit="false" data-max="@maxQty">
+                    <button type="button" class="btn btn-sm btn-outline-secondary quantity-minus">−</button>
+                    <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm quantity-input" />
+                    <button type="button" class="btn btn-sm btn-outline-secondary quantity-plus">+</button>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 details-actions">
+                <button type="submit" id="addToCartBtn" class="btn btn-primary" @(addDisabled ? "disabled" : "")>
+                    <i class="bi bi-cart-plus"></i> Add to Cart
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-danger wishlist-btn"
+                        data-product-id="@Model.Id"
+                        data-wishlisted="@(isWishlisted ? "true" : "false")"
+                        data-variant="full"
+                        title="@(isWishlisted ? "Remove from wishlist" : "Add to wishlist")">
+                    <i class="bi @(isWishlisted ? "bi-heart-fill" : "bi-heart")"></i>
+                    <span class="btn-text">@(isWishlisted ? "Added to Wishlist" : "Add to Wishlist")</span>
+                </button>
+
+                <button type="button" class="btn btn-outline-secondary similar-btn" data-product-id="@Model.Id">
+                    <i class="bi bi-stars"></i> Find Similar Items
+                </button>
+            </div>
+        </form>
+
+        <a asp-controller="Products" asp-action="Index" class="btn btn-link mt-2">← Back to Shop</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const raw = @Json.Serialize(variantData);
+            const variants = raw.map(v => ({ id: v.id, sizeId: v.sizeId ?? null, colorId: v.colorId ?? null, stock: v.stock }));
+
+            const hasSizes = variants.some(v => v.sizeId !== null);
+            const hasColors = variants.some(v => v.colorId !== null);
+            if (!hasSizes && !hasColors) return;   // no options to pick (or legacy rows): button stays disabled
+
+            const anyStock = variants.some(v => v.stock > 0);
+            const form = document.getElementById('addToCartForm');
+            const variantInput = document.getElementById('variantIdInput');
+            const stockInfo = document.getElementById('stockInfo');
+            const hint = document.getElementById('variantHint');
+            const clearBtn = document.getElementById('clearVariantBtn');
+            const addBtn = document.getElementById('addToCartBtn');
+            const qtyRoot = form.querySelector('.quantity-selector');
+            const qtyInput = form.querySelector('.quantity-input');
+            const sizeLabel = document.getElementById('selectedSizeLabel');
+            const colorLabel = document.getElementById('selectedColorLabel');
+            const sizeRadios = Array.from(document.querySelectorAll('.size-radio'));
+            const colorRadios = Array.from(document.querySelectorAll('.color-radio'));
+            const allRadios = sizeRadios.concat(colorRadios);
+
+            const initialStockText = stockInfo.textContent;
+            const initialStockClass = stockInfo.className;
+
+            const selectedRadio = radios => radios.find(r => r.checked) || null;
+            const idOf = radio => radio ? parseInt(radio.value, 10) : null;
+            const findVariant = (sizeId, colorId) => variants.find(v => v.sizeId === sizeId && v.colorId === colorId) || null;
+
+            // Is this size buyable, given the currently chosen color (if any)?
+            const sizeHasStock = (sizeId, colorId) => variants.some(v =>
+                v.sizeId === sizeId && v.stock > 0 && (!hasColors || colorId === null || v.colorId === colorId));
+            // Is this color buyable, given the currently chosen size (if any)?
+            const colorHasStock = (colorId, sizeId) => variants.some(v =>
+                v.colorId === colorId && v.stock > 0 && (!hasSizes || sizeId === null || v.sizeId === sizeId));
+
+            function setOption(radio, available, availableAnywhere, otherName) {
+                radio.disabled = !available;
+                const label = document.querySelector('label[for="' + radio.id + '"]');
+                if (label) {
+                    const base = radio.dataset.name;
+                    label.title = available ? base : base + ' – ' + (availableAnywhere ? 'not available with the selected ' + otherName : 'out of stock');
+                }
+            }
+
+            function missingMessage(selSize, selColor) {
+                if (!anyStock) return '';
+                const missing = [];
+                if (hasSizes && selSize === null) missing.push('size');
+                if (hasColors && selColor === null) missing.push('color');
+                return missing.length ? 'Please select a ' + missing.join(' and ') + '.' : '';
+            }
+
+            function clampQty() {
+                const max = parseInt(qtyRoot.dataset.max, 10);
+                let q = parseInt(qtyInput.value, 10);
+                if (!Number.isFinite(q) || q < 1) q = 1;
+                if (Number.isFinite(max) && max >= 1 && q > max) q = max;
+                qtyInput.value = q;
+            }
+
+            function update(notice) {
+                const sizeRadio = hasSizes ? selectedRadio(sizeRadios) : null;
+                const colorRadio = hasColors ? selectedRadio(colorRadios) : null;
+                const selSize = idOf(sizeRadio);
+                const selColor = idOf(colorRadio);
+
+                sizeRadios.forEach(r => {
+                    const id = parseInt(r.value, 10);
+                    setOption(r, sizeHasStock(id, selColor), variants.some(v => v.sizeId === id && v.stock > 0), 'color');
+                });
+                colorRadios.forEach(r => {
+                    const id = parseInt(r.value, 10);
+                    setOption(r, colorHasStock(id, selSize), variants.some(v => v.colorId === id && v.stock > 0), 'size');
+                });
+
+                const complete = (!hasSizes || selSize !== null) && (!hasColors || selColor !== null);
+                const variant = complete ? findVariant(selSize, selColor) : null;
+
+                // A restored (Back button) or stale choice that is no longer buyable: reset and say so.
+                if (complete && (!variant || variant.stock <= 0)) {
+                    allRadios.forEach(r => { r.checked = false; });
+                    update('That combination is no longer available. Please choose again.');
+                    return;
+                }
+
+                if (sizeLabel) sizeLabel.textContent = sizeRadio ? '— ' + sizeRadio.dataset.name : '';
+                if (colorLabel) colorLabel.textContent = colorRadio ? '— ' + colorRadio.dataset.name : '';
+
+                if (variant) {
+                    variantInput.value = variant.id;
+                    addBtn.disabled = false;
+                    stockInfo.className = 'text-success';
+                    stockInfo.textContent = 'In Stock (' + variant.stock + ' available)';
+                    qtyRoot.dataset.max = variant.stock;
+                    qtyInput.max = variant.stock;
+                    clampQty();
+                    hint.textContent = '';
+                } else {
+                    variantInput.value = '';
+                    addBtn.disabled = true;
+                    stockInfo.className = initialStockClass;
+                    stockInfo.textContent = initialStockText;
+                    delete qtyRoot.dataset.max;
+                    qtyInput.removeAttribute('max');
+                    hint.textContent = notice || missingMessage(selSize, selColor);
+                }
+
+                clearBtn.classList.toggle('d-none', selSize === null && selColor === null);
+            }
+
+            allRadios.forEach(r => r.addEventListener('change', () => update()));
+            clearBtn.addEventListener('click', () => { allRadios.forEach(r => { r.checked = false; }); update(); });
+            qtyInput.addEventListener('change', clampQty);
+
+            // Safety net: never submit a variant product without a chosen variant.
+            // (Logged-out visitors are handled by the shared login-modal guard.)
+            form.addEventListener('submit', function (e) {
+                if (!window.isAuthenticated) return;
+                if (!variantInput.value) {
+                    e.preventDefault();
+                    hint.textContent = missingMessage(idOf(selectedRadio(sizeRadios)), idOf(selectedRadio(colorRadios))) || 'Please choose an available option.';
+                }
+            });
+
+            window.addEventListener('pageshow', () => update());   // Back button / cached page
+            update();
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const main = document.getElementById('mainProductImage');
+            const thumbs = document.querySelectorAll('.gallery-thumb');
+            if (!main || thumbs.length === 0) return;
+
+            thumbs.forEach(btn => btn.addEventListener('click', () => {
+                main.src = btn.dataset.src;
+                thumbs.forEach(t => {
+                    t.classList.toggle('active', t === btn);
+                    t.setAttribute('aria-pressed', t === btn ? 'true' : 'false');
+                });
+            }));
+        })();
+    </script>
+}

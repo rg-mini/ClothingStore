@@ -1,0 +1,74 @@
+﻿@model IEnumerable<ClothingStore.Models.Order>
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<h2>My Orders</h2>
+
+@* @if (!Model.Any())
+{
+    <p>You haven't placed any orders yet. <a asp-controller="Products" asp-action="Index">Start shopping</a>.</p>
+} *@
+@if (!Model.Any())
+{
+    var empty = new ClothingStore.ViewModels.EmptyStateViewModel
+    {
+        Icon = "bi-box-seam",
+        Title = "No orders yet",
+
+        ButtonText = "Start shopping",
+        ButtonUrl = Url.Action("Index", "Products", new { area = "" })
+    };
+    <partial name="_EmptyState" model="empty" />
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td>@order.Id</td>
+                    <td>@order.OrderDate.ToLocalTime().ToString("g")</td>
+                    <td>
+                        @* <span class="badge bg-@(order.Status == ClothingStore.Models.OrderStatus.Delivered ? "success" : order.Status == ClothingStore.Models.OrderStatus.Cancelled ? "danger" : "secondary")">
+                            @order.Status
+                        </span> *@
+                        <partial name="_StatusBadge" model="@(order.Status.ToString())" />
+                    </td>
+                    <td>
+                        <div>@order.PaymentMethod</div>
+                        <small class="text-muted">@order.PaymentStatus</small>
+                    </td>
+                    <td>@order.TotalAmount.ToString("C")</td>
+                    <td>
+                        <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">View</a>
+                      
+                        @if (order.PaymentMethod == PaymentMethod.Razorpay &&
+                                        order.PaymentStatus != PaymentStatus.Paid &&
+                                        order.Status != OrderStatus.Cancelled)
+                        {
+                            <a asp-controller="Payment"
+                               asp-action="Pay"
+                               asp-route-id="@order.Id"
+                               class="btn btn-sm btn-primary">
+                                Pay now
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

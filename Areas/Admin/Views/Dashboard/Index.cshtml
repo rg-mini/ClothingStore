@@ -1,0 +1,89 @@
+﻿@model ClothingStore.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h2>Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <h6 class="text-muted">Total Products</h6>
+            <h3>@Model.TotalProducts</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <h6 class="text-muted">Total Orders</h6>
+            <h3>@Model.TotalOrders</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <h6 class="text-muted">Pending Orders</h6>
+            <h3 class="text-warning">@Model.PendingOrders</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <h6 class="text-muted">Total Revenue</h6>
+            <h3 class="text-success">@Model.TotalRevenue.ToString("C")</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h5>Low Stock Products (≤ 5 units)</h5>
+        @if (!Model.LowStockProducts.Any())
+        {
+            <p class="text-muted">No low-stock products right now.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>Product</th><th>Stock</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.LowStockProducts)
+                    {
+                        <tr>
+                            <td>@p.Name</td>
+                            <td class="text-danger fw-bold">@p.StockQuantity</td>
+                            <td><a asp-controller="Products" asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Edit</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <h5>Recent Orders</h5>
+        @if (!Model.RecentOrders.Any())
+        {
+            <p class="text-muted">No orders yet.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>#</th><th>Customer</th><th>Status</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td>@o.Id</td>
+                            <td>@o.User?.Email</td>
+                            <td>@o.Status</td>
+                            <td>@o.TotalAmount.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

@@ -1,0 +1,1112 @@
+﻿/* =============================================================
+   ClothingStore design system
+   Load AFTER bootstrap.min.css and site.css.
+   Brand colors live ONLY in the token block below.
+   ============================================================= */
+
+/* ---------- 1. TOKENS (change brand colors here only) ---------- */
+:root {
+    /* Primary */
+    --color-primary: #142B4A; /* Deep Navy */
+    --color-primary-rgb: 20, 43, 74;
+    --color-primary-light: #1F3A5F; /* Navy */
+    --color-primary-light-rgb: 31, 58, 95;
+    --color-primary-soft: #4A6F97; /* Soft Blue */
+    --color-primary-soft-rgb: 74, 111, 151;
+    --color-primary-dark: #0D1E35; /* pressed state */
+    /* Base */
+    --color-background: #FFFFFF;
+    --color-background-soft: #F1F3F5; /* Soft Silver */
+    --color-silver: #C5CBD3;
+    --color-border: #DDE1E6; /* hairlines */
+    --color-text: #24282D; /* Dark Charcoal */
+    --color-text-rgb: 36, 40, 45;
+    --color-text-light: #6B7280;
+    --color-text-light-rgb: 107, 114, 128;
+    /* Accents */
+    --color-maroon: #6E2636;
+    --color-maroon-rgb: 110, 38, 54;
+    --color-burgundy: #4A1723;
+    --color-gold: #B89B5E; /* Muted Gold: lines, icons, highlights. Not body text on white. */
+    --color-gold-rgb: 184, 155, 94;
+    --color-gold-light: #D8C28F;
+    /* Status */
+    --color-success: #2F6F4F;
+    --color-success-rgb: 47, 111, 79;
+    --color-success-bg: #E8F3EC;
+    --color-success-border: #BFDCCB;
+    --color-success-text: #1E4A35;
+    --color-danger: #B3261E;
+    --color-danger-rgb: 179, 38, 30;
+    --color-danger-bg: #FBEAE9;
+    --color-danger-border: #F0C4C1;
+    --color-danger-text: #7A1A15;
+    --color-warning-bg: #F8F1DF;
+    --color-warning-border: #E6D5A6;
+    --color-warning-text: #6B5520;
+    --color-info-bg: #E6EDF5;
+    --color-info-border: #C3D3E4;
+    --color-info-text: #1F3A5F;
+    /* Shape and depth */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 2px rgba(var(--color-primary-rgb), .06), 0 1px 3px rgba(var(--color-primary-rgb), .06);
+    --shadow-md: 0 6px 16px rgba(var(--color-primary-rgb), .12);
+    --shadow-lg: 0 14px 34px rgba(var(--color-primary-rgb), .20);
+    --transition: .18s ease;
+}
+
+/* ---------- 2. BOOTSTRAP MAPPING (existing markup inherits the theme) ---------- */
+:root {
+    --bs-body-color: var(--color-text);
+    --bs-body-color-rgb: var(--color-text-rgb);
+    --bs-body-bg: var(--color-background);
+    --bs-border-color: var(--color-border);
+    --bs-secondary-color: var(--color-text-light);
+    --bs-secondary-rgb: var(--color-text-light-rgb);
+    --bs-light-rgb: 241, 243, 245;
+    --bs-primary: var(--color-primary);
+    --bs-primary-rgb: var(--color-primary-rgb);
+    --bs-success: var(--color-success);
+    --bs-success-rgb: var(--color-success-rgb);
+    --bs-danger: var(--color-danger);
+    --bs-danger-rgb: var(--color-danger-rgb);
+    --bs-warning: var(--color-gold);
+    --bs-warning-rgb: var(--color-gold-rgb);
+    --bs-info: var(--color-primary-soft);
+    --bs-info-rgb: var(--color-primary-soft-rgb);
+    --bs-link-color: var(--color-primary-light);
+    --bs-link-color-rgb: var(--color-primary-light-rgb);
+    --bs-link-hover-color: var(--color-maroon);
+    --bs-link-hover-color-rgb: var(--color-maroon-rgb);
+    --bs-success-bg-subtle: var(--color-success-bg);
+    --bs-success-border-subtle: var(--color-success-border);
+    --bs-success-text-emphasis: var(--color-success-text);
+    --bs-danger-bg-subtle: var(--color-danger-bg);
+    --bs-danger-border-subtle: var(--color-danger-border);
+    --bs-danger-text-emphasis: var(--color-danger-text);
+    --bs-warning-bg-subtle: var(--color-warning-bg);
+    --bs-warning-border-subtle: var(--color-warning-border);
+    --bs-warning-text-emphasis: var(--color-warning-text);
+    --bs-info-bg-subtle: var(--color-info-bg);
+    --bs-info-border-subtle: var(--color-info-border);
+    --bs-info-text-emphasis: var(--color-info-text);
+}
+
+/* ---------- 3. BASE ---------- */
+html {
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 0; /* site.css reserved space for the old absolute footer */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-content {
+    flex: 1 0 auto;
+    width: 100%;
+    padding-top: 1.75rem;
+    padding-bottom: 2rem;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-primary-soft);
+    outline-offset: 2px;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 .2rem rgba(var(--color-primary-rgb), .22); /* replaces the template's blue ring */
+}
+
+/* Typography: navy headings everywhere except the homepage templates (they have their own looks) */
+main:not(.page-home) :is(h2, h3, h4, h5, h6) {
+    color: var(--color-primary);
+}
+
+main :is(h2, h3, h4) {
+    font-weight: 700;
+}
+
+/* ---------- 4. PAGE HEADER (every page's first <h2>) ---------- */
+main > h2 {
+    position: relative;
+    margin: 0 0 1.5rem;
+    padding-bottom: .85rem;
+    border-bottom: 1px solid var(--color-border);
+    letter-spacing: .02em;
+}
+
+    main > h2::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 56px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--color-gold);
+    }
+
+/* ---------- 5. NAVBAR ---------- */
+.app-navbar {
+    --bs-navbar-color: rgba(255, 255, 255, .86);
+    --bs-navbar-hover-color: var(--color-gold-light);
+    --bs-navbar-active-color: #fff;
+    --bs-navbar-brand-color: #fff;
+    --bs-navbar-brand-hover-color: #fff;
+    --bs-navbar-toggler-border-color: rgba(255, 255, 255, .35);
+    background: var(--color-primary);
+    border-bottom: 3px solid var(--color-gold);
+    box-shadow: var(--shadow-md);
+    padding-top: .35rem;
+    padding-bottom: .35rem;
+}
+
+    .app-navbar .navbar-brand {
+        font-weight: 700;
+        letter-spacing: .14em;
+        font-size: 1.05rem;
+    }
+
+    .app-navbar .brand-accent {
+        color: var(--color-gold);
+    }
+
+    .app-navbar .nav-link {
+        font-weight: 500;
+        transition: color var(--transition);
+    }
+
+        /* Active page: white text + gold underline (one treatment only). Icons just turn gold. */
+        .app-navbar .nav-link:not(.nav-icon) {
+            position: relative;
+        }
+
+            .app-navbar .nav-link:not(.nav-icon)::after {
+                content: "";
+                position: absolute;
+                left: .5rem;
+                right: .5rem;
+                bottom: .3rem;
+                height: 2px;
+                background: var(--color-gold);
+                transform: scaleX(0);
+                transition: transform var(--transition);
+            }
+
+        .app-navbar .nav-link.active:not(.nav-icon)::after {
+            transform: scaleX(1);
+        }
+
+    .app-navbar .nav-icon {
+        color: rgba(255, 255, 255, .9);
+    }
+
+        .app-navbar .nav-icon:hover, .app-navbar .nav-icon.active {
+            color: var(--color-gold-light);
+        }
+
+/* Count badges (cart / wishlist) */
+.navbar-count-badge {
+    position: absolute;
+    top: 2px;
+    right: -2px;
+    min-width: 1.3em;
+    padding: .25em .45em;
+    font-size: .65rem;
+    background-color: var(--color-gold) !important;
+    color: var(--color-primary) !important;
+    border: 1px solid var(--color-primary);
+}
+
+/* ---------- 6. BUTTONS ---------- */
+.btn {
+    --bs-btn-border-radius: var(--radius-sm);
+    --bs-btn-font-weight: 500;
+    --bs-btn-focus-shadow-rgb: var(--color-primary-rgb);
+    transition: color var(--transition), background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.btn-primary, .btn-dark {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--color-primary);
+    --bs-btn-border-color: var(--color-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--color-primary-light);
+    --bs-btn-hover-border-color: var(--color-primary-light);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--color-primary-dark);
+    --bs-btn-active-border-color: var(--color-primary-dark);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--color-primary);
+    --bs-btn-disabled-border-color: var(--color-primary);
+}
+
+.btn-secondary { /* white, navy border + text */
+    --bs-btn-color: var(--color-primary);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--color-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--color-primary);
+    --bs-btn-hover-border-color: var(--color-primary);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--color-primary-dark);
+    --bs-btn-active-border-color: var(--color-primary-dark);
+    --bs-btn-disabled-color: var(--color-text-light);
+    --bs-btn-disabled-bg: #fff;
+    --bs-btn-disabled-border-color: var(--color-silver);
+}
+
+.btn-outline-primary, .btn-outline-dark {
+    --bs-btn-color: var(--color-primary);
+    --bs-btn-border-color: var(--color-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--color-primary);
+    --bs-btn-hover-border-color: var(--color-primary);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--color-primary-dark);
+    --bs-btn-active-border-color: var(--color-primary-dark);
+    --bs-btn-disabled-color: var(--color-text-light);
+    --bs-btn-disabled-border-color: var(--color-silver);
+}
+
+.btn-outline-secondary { /* quiet silver outline (quantity +/-, minor actions) */
+    --bs-btn-color: var(--color-primary);
+    --bs-btn-border-color: var(--color-silver);
+    --bs-btn-hover-color: var(--color-primary);
+    --bs-btn-hover-bg: var(--color-background-soft);
+    --bs-btn-hover-border-color: var(--color-primary-soft);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--color-primary);
+    --bs-btn-active-border-color: var(--color-primary);
+    --bs-btn-disabled-color: var(--color-text-light);
+    --bs-btn-disabled-border-color: var(--color-silver);
+}
+
+.btn-danger, .btn-maroon { /* Remove / Delete / active wishlist */
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--color-maroon);
+    --bs-btn-border-color: var(--color-maroon);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--color-burgundy);
+    --bs-btn-hover-border-color: var(--color-burgundy);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--color-burgundy);
+    --bs-btn-active-border-color: var(--color-burgundy);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--color-maroon);
+    --bs-btn-disabled-border-color: var(--color-maroon);
+    --bs-btn-focus-shadow-rgb: var(--color-maroon-rgb);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--color-maroon);
+    --bs-btn-border-color: var(--color-maroon);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--color-maroon);
+    --bs-btn-hover-border-color: var(--color-maroon);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--color-burgundy);
+    --bs-btn-active-border-color: var(--color-burgundy);
+    --bs-btn-focus-shadow-rgb: var(--color-maroon-rgb);
+}
+
+.btn-info {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--color-primary-soft);
+    --bs-btn-border-color: var(--color-primary-soft);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--color-primary-light);
+    --bs-btn-hover-border-color: var(--color-primary-light);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--color-primary-dark);
+    --bs-btn-active-border-color: var(--color-primary-dark);
+}
+
+.btn-gold { /* special / premium actions (use sparingly) */
+    --bs-btn-color: var(--color-primary);
+    --bs-btn-bg: var(--color-gold);
+    --bs-btn-border-color: var(--color-gold);
+    --bs-btn-hover-color: var(--color-primary);
+    --bs-btn-hover-bg: var(--color-gold-light);
+    --bs-btn-hover-border-color: var(--color-gold-light);
+    --bs-btn-active-color: var(--color-primary);
+    --bs-btn-active-bg: var(--color-gold-light);
+    --bs-btn-active-border-color: var(--color-gold-light);
+}
+
+.btn-link {
+    --bs-btn-color: var(--color-primary-light);
+    --bs-btn-hover-color: var(--color-maroon);
+    --bs-btn-active-color: var(--color-maroon);
+}
+
+/* ---------- 7. TABLES (every .table; .table-theme is an explicit alias) ---------- */
+.table, .table-theme {
+    --bs-table-color: var(--color-text);
+    --bs-table-bg: var(--color-background);
+    --bs-table-border-color: var(--color-border);
+    --bs-table-striped-bg: var(--color-background-soft);
+    --bs-table-striped-color: var(--color-text);
+    --bs-table-hover-bg: rgba(var(--color-primary-soft-rgb), .14);
+    --bs-table-hover-color: var(--color-text);
+}
+
+    .table > thead > tr > *, .table-theme-header > tr > * {
+        --bs-table-bg: var(--color-primary-light);
+        --bs-table-color: #fff;
+        background-color: var(--color-primary-light);
+        color: #fff;
+        border-bottom: 0;
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+.area-admin .table > thead > tr > * { /* admin tables: stronger, deeper navy */
+    --bs-table-bg: var(--color-primary);
+    background-color: var(--color-primary);
+}
+
+.table > tbody > tr:nth-of-type(odd) > * { /* subtle alternate rows, even without .table-striped */
+    --bs-table-bg-type: var(--bs-table-striped-bg);
+}
+
+.table > tbody > tr:hover > *, .table-theme-hover > tbody > tr:hover > * {
+    --bs-table-color-state: var(--bs-table-hover-color);
+    --bs-table-bg-state: var(--bs-table-hover-bg);
+}
+
+/* ---------- 8. FORMS ---------- */
+.form-label {
+    color: var(--color-primary-light);
+    font-weight: 500;
+}
+
+.form-control, .form-select {
+    background-color: #fff;
+    color: var(--color-text);
+    border-color: var(--color-silver);
+    border-radius: var(--radius-sm);
+}
+
+    .form-control::placeholder {
+        color: var(--color-text-light);
+        opacity: .7;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 .2rem rgba(var(--color-primary-rgb), .15);
+    }
+
+.form-check-input {
+    border-color: var(--color-silver);
+}
+
+    .form-check-input:checked {
+        background-color: var(--color-primary);
+        border-color: var(--color-primary);
+    }
+
+.input-validation-error, .form-control.is-invalid {
+    border-color: var(--color-danger);
+}
+
+.field-validation-error, .validation-summary-errors, .text-danger {
+    color: var(--color-danger) !important;
+    font-size: .875rem;
+}
+
+/* ---------- 9. CARDS ---------- */
+.card {
+    --bs-card-border-color: var(--color-border);
+    --bs-card-border-radius: var(--radius-md);
+    --bs-card-cap-bg: var(--color-background-soft);
+    box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+    color: var(--color-primary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.card-title {
+    color: var(--color-primary);
+}
+
+.card-navy {
+    background: var(--color-primary);
+    color: #fff;
+    border-color: var(--color-primary);
+}
+
+    .card-navy :is(h2, h3, h4, h5, h6) {
+        color: #fff;
+    }
+
+.card-gold-accent {
+    border-top: 3px solid var(--color-gold);
+}
+
+/* ---------- 10. PRODUCT CARDS (Shop, Sale, Wishlist, search, categories) ---------- */
+.product-card-wrapper .card {
+    overflow: hidden;
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+    .product-card-wrapper .card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+
+.product-card-wrapper .card-img-top,
+.product-card-wrapper .carousel-item img {
+    transition: transform .35s ease;
+}
+
+.product-card-wrapper .card:hover .card-img-top,
+.product-card-wrapper .card:hover .carousel-item.active img {
+    transform: scale(1.04);
+}
+
+.product-card-wrapper .card-text.fw-bold {
+    color: var(--color-primary);
+}
+/* regular price (sale price keeps its green) */
+
+.btn-wishlist {
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    transition: color var(--transition), box-shadow var(--transition);
+}
+
+    .btn-wishlist:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-wishlist i {
+        transition: transform var(--transition);
+    }
+
+    .btn-wishlist:hover i {
+        transform: scale(1.15);
+    }
+
+    .btn-wishlist .text-danger {
+        color: var(--color-maroon) !important;
+    }
+/* filled heart = maroon */
+
+/* ---------- 11. BADGES ---------- */
+.badge {
+    font-weight: 600;
+    letter-spacing: .02em;
+    border-radius: var(--radius-sm);
+}
+
+    .badge.rounded-pill {
+        border-radius: 50rem;
+    }
+
+.badge-navy {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.badge-maroon {
+    background: var(--color-maroon);
+    color: #fff;
+}
+
+.badge-gold {
+    background: var(--color-gold);
+    color: var(--color-primary);
+}
+
+.badge-silver {
+    background: var(--color-background-soft);
+    color: var(--color-text);
+    border: 1px solid var(--color-silver);
+}
+
+.badge-green {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+    border: 1px solid var(--color-success-border);
+}
+
+/* ---------- 12. ALERTS and TOASTS ---------- */
+.alert {
+    --bs-alert-border-radius: var(--radius-md);
+    border-left-width: 4px;
+    font-size: .95rem;
+}
+
+.alert-success {
+    border-left-color: var(--color-success);
+}
+
+.alert-danger {
+    border-left-color: var(--color-danger);
+}
+
+.alert-warning {
+    border-left-color: var(--color-gold);
+}
+
+.alert-info {
+    border-left-color: var(--color-primary-soft);
+}
+
+.toast {
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+/* ---------- 13. MODALS ---------- */
+.modal-content {
+    border: 1px solid var(--color-border);
+    border-top: 3px solid var(--color-gold);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-title {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.modal-header, .modal-footer {
+    border-color: var(--color-border);
+}
+
+/* ---------- 14. SIDEBAR (profile offcanvas + Shop menu) ---------- */
+#profileSidebar .offcanvas-header {
+    background: var(--color-primary);
+    color: #fff;
+    border-bottom: 3px solid var(--color-gold);
+}
+
+    #profileSidebar .offcanvas-header .text-secondary,
+    #profileSidebar .offcanvas-title {
+        color: #fff !important;
+    }
+
+    #profileSidebar .offcanvas-header .text-muted {
+        color: var(--color-silver) !important;
+    }
+
+#profileSidebar .btn-close,
+#shopMenuPanel .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+#shopMenuPanel > .d-flex:first-child {
+    background: var(--color-primary);
+    color: #fff;
+    border-bottom: 3px solid var(--color-gold) !important;
+}
+
+#shopMenuPanel .btn-link {
+    color: #fff !important;
+}
+
+#profileSidebar .list-group-item-action {
+    color: var(--color-primary);
+    border-left: 3px solid transparent;
+    transition: background-color var(--transition), border-color var(--transition);
+}
+
+    #profileSidebar .list-group-item-action:hover {
+        background: var(--color-background-soft);
+        border-left-color: var(--color-gold-light);
+    }
+
+#profileSidebar .list-group-item.active { /* current page (marked by Utility.js) */
+    background: var(--color-primary);
+    color: #fff;
+    border-left-color: var(--color-gold);
+}
+
+#profileSidebar .text-danger {
+    color: var(--color-maroon) !important;
+}
+/* Logout */
+
+/* ---------- 15. EMPTY STATES ---------- */
+.empty-state {
+    text-align: center;
+    padding: 3.5rem 1rem;
+    background: var(--color-background-soft);
+    border: 1px dashed var(--color-silver);
+    border-radius: var(--radius-lg);
+}
+
+.empty-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--color-gold);
+    color: var(--color-primary);
+    font-size: 1.9rem;
+}
+
+.empty-state-title {
+    color: var(--color-primary);
+    margin-bottom: .35rem;
+}
+
+.empty-state-text {
+    color: var(--color-text-light);
+    margin-bottom: 1.25rem;
+}
+
+/* ---------- 16. LOADING PLACEHOLDERS (infinite scroll) ---------- */
+.skeleton-card {
+    background: linear-gradient(90deg, var(--color-background-soft) 25%, #E7EAEE 37%, var(--color-background-soft) 63%);
+    background-size: 400% 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+    .skeleton-card span {
+        color: var(--color-silver) !important;
+        opacity: 1 !important;
+        font-size: .8rem !important;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+@keyframes skeleton-shimmer {
+    0% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0 50%;
+    }
+}
+/* Shimmer shown behind a product picture until it has loaded (Shop, Sale, Wishlist, Similar popup) */
+.product-card-wrapper .card-img-top,
+.product-card-wrapper .carousel-item img,
+.product-card-noimg {
+    background: linear-gradient(90deg, var(--color-background-soft) 25%, #E7EAEE 37%, var(--color-background-soft) 63%);
+    background-size: 400% 100%;
+    animation: skeleton-shimmer 1.4s ease infinite;
+}
+/* ---------- 17. FOOTER ---------- */
+.site-footer {
+    background: var(--color-primary);
+    color: var(--color-silver);
+    margin-top: 3rem;
+    border-top: 3px solid var(--color-gold);
+}
+
+    .site-footer .footer-brand {
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: .14em;
+        font-size: 1.05rem;
+    }
+
+        .site-footer .footer-brand span {
+            color: var(--color-gold);
+        }
+
+    .site-footer .footer-heading {
+        position: relative;
+        margin-bottom: 1rem;
+        padding-bottom: .55rem;
+        color: #fff;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+        .site-footer .footer-heading::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 28px;
+            height: 2px;
+            background: var(--color-gold);
+        }
+
+    .site-footer ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .site-footer li {
+        margin-bottom: .5rem;
+        font-size: .92rem;
+    }
+
+    .site-footer a {
+        color: var(--color-silver);
+        text-decoration: none;
+        transition: color var(--transition);
+    }
+
+        .site-footer a:hover {
+            color: var(--color-gold-light);
+        }
+
+    .site-footer .footer-bottom {
+        border-top: 1px solid rgba(255, 255, 255, .12);
+        font-size: .82rem;
+    }
+
+/* ---------- 18. UTILITIES ---------- */
+.text-gold {
+    color: var(--color-gold) !important;
+}
+
+.text-maroon {
+    color: var(--color-maroon) !important;
+}
+
+.bg-navy {
+    background: var(--color-primary) !important;
+    color: #fff;
+}
+
+.bg-silver {
+    background: var(--color-background-soft) !important;
+}
+
+.accent-line {
+    width: 56px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-gold);
+}
+
+/* ---------- 19. RESPONSIVE and MOTION ---------- */
+@media (max-width: 767.98px) {
+    main table.table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+    }
+
+    .app-content {
+        padding-top: 1.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+/* =============================================================
+   Branded page loader
+   ============================================================= */
+:root {
+    --color-ivory: #FBF9F4;
+}
+
+.site-loader {
+    background: var(--color-ivory);
+    color: var(--color-primary);
+    opacity: 1;
+    transition: opacity .35s ease;
+}
+
+    .site-loader.is-hiding {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .site-loader.is-visible {
+        display: flex;
+    }
+
+.site-loader-inner {
+    text-align: center;
+    padding: 1.5rem;
+    max-width: 90vw;
+}
+
+.site-loader-inner {
+    animation: loader-fade-in .5s ease both;
+}
+
+.site-loader-mark {
+    position: relative;
+    width: 168px;
+    height: 168px;
+    margin: 0 auto 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+    /* Soft gold glow behind the logo */
+    .site-loader-mark::before {
+        content: "";
+        position: absolute;
+        inset: 18px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(var(--color-gold-rgb), .28) 0%, rgba(var(--color-gold-rgb), 0) 70%);
+        animation: loader-glow 2.8s ease-in-out infinite;
+    }
+
+.site-loader-logo {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    animation: loader-breathe 2.8s ease-in-out infinite;
+}
+
+.site-loader-text {
+    position: relative;
+    font-weight: 700;
+    letter-spacing: .14em;
+    font-size: 1rem;
+    color: var(--color-primary);
+    animation: loader-breathe 2.8s ease-in-out infinite;
+}
+
+    .site-loader-text span {
+        color: var(--color-gold);
+    }
+
+.site-loader-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+    .site-loader-ring circle {
+        fill: none;
+        stroke-width: 2;
+    }
+
+.site-loader-ring-track {
+    stroke: rgba(var(--color-gold-rgb), .22);
+}
+
+.site-loader-ring-arc {
+    stroke: var(--color-gold);
+    stroke-linecap: round;
+    stroke-dasharray: 90 250; /* a gold arc, not a full circle */
+    transform-origin: 60px 60px;
+    animation: loader-ring 2.4s linear infinite;
+}
+
+.site-loader-statement {
+    min-height: 1.6em;
+    margin: 0;
+    font-size: 1.05rem;
+    letter-spacing: .04em;
+    color: var(--color-primary-light);
+    opacity: 1;
+    transition: opacity .45s ease;
+}
+
+    .site-loader-statement.is-fading {
+        opacity: 0;
+    }
+
+@keyframes loader-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes loader-breathe {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.06);
+    }
+}
+
+@keyframes loader-glow {
+    0%, 100% {
+        opacity: .55;
+        transform: scale(.95);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes loader-ring {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .site-loader-mark {
+        width: 144px;
+        height: 144px;
+    }
+
+    .site-loader-logo {
+        width: 80px;
+        height: 80px;
+    }
+
+    .site-loader-statement {
+        font-size: .95rem;
+    }
+}
+
+/* Reduced motion: no scaling, no spinning, no fades. Statements still change, instantly. */
+@media (prefers-reduced-motion: reduce) {
+    .site-loader-inner,
+    .site-loader-logo,
+    .site-loader-text,
+    .site-loader-ring-arc,
+    .site-loader-mark::before {
+        animation: none !important;
+    }
+
+    .site-loader, .site-loader-statement {
+        transition: none !important;
+    }
+
+    .site-loader-ring-arc {
+        stroke-dasharray: 340;
+    }
+    /* a complete, still ring */
+}
+
+/* Navbar logo */
+.brand-logo-img {
+    height: 36px;
+    width: auto;
+    max-width: 160px;
+    object-fit: contain;
+    display: block;
+}
+
+@media (max-width: 399.98px) {
+    .brand-logo-img {
+        height: 30px;
+        max-width: 120px;
+    }
+}
+/* ----- Small loader mark, shown inside product placeholder cards ----- */
+.mini-mark {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .mini-mark::before { /* soft gold glow */
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(var(--color-gold-rgb), .30) 0%, rgba(var(--color-gold-rgb), 0) 70%);
+        animation: loader-glow 2.8s ease-in-out infinite;
+    }
+
+    .mini-mark .site-loader-ring circle {
+        stroke-width: 3;
+    }
+/* a little heavier, since it is small */
+.mini-mark-logo {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    animation: loader-breathe 2.8s ease-in-out infinite;
+}
+
+.mini-mark-text { /* used only until a logo is uploaded */
+    position: relative;
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: .04em;
+    color: var(--color-primary);
+    animation: loader-breathe 2.8s ease-in-out infinite;
+}
+
+    .mini-mark-text b {
+        color: var(--color-gold);
+        font-weight: 700;
+    }
+
+@media (max-width: 575.98px) {
+    .mini-mark {
+        width: 64px;
+        height: 64px;
+    }
+
+    .mini-mark-logo {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mini-mark::before,
+    .mini-mark-logo,
+    .mini-mark-text,
+    .mini-mark .site-loader-ring-arc {
+        animation: none !important;
+    }
+
+    .mini-mark .site-loader-ring-arc {
+        stroke-dasharray: 340;
+    }
+    /* a complete, still ring */
+}
+
+/* Branded loader inside popups (Similar items, Quick Add) */
+.modal-loader {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: .75rem;
+    padding: 3rem 0;
+}
+.modal-loader .mini-mark { width: 120px; height: 120px; }
+.modal-loader .mini-mark-logo { width: 68px; height: 68px; }
+.modal-loader-text { margin: 0; color: var(--color-primary-light); letter-spacing: .04em; font-size: .95rem; }

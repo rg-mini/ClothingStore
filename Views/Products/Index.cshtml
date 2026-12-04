@@ -1,0 +1,253 @@
+﻿@using ClothingStore.ViewModels
+<style>
+    .shop-search-btn {
+        min-width: 44px;
+        min-height: 40px;
+        max-width: 15%;
+        padding: .375rem .75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+@{
+    ViewData["Title"] = "Shop";
+    var categories = ViewBag.Categories as List<ClothingStore.Models.Category> ?? new List<ClothingStore.Models.Category>();
+    var selectedCategoryIds = ViewBag.SelectedCategoryIds as List<int> ?? new List<int>();
+    var selectedAudiences = ViewBag.SelectedAudiences as List<string> ?? new List<string>();
+    string? search = ViewBag.Search;
+    var scroll = ViewBag.InfiniteScroll as InfiniteScrollViewModel;
+    var attrs = ViewBag.Attrs as ProductAttributeFilter
+                ?? new ProductAttributeFilter(new(), new(), new(), new());
+
+    var groups = new List<FilterGroupViewModel>
+    {
+        new("Fabric",  "fabricId",  ViewBag.FabricOptions  as List<FilterOption> ?? new(), attrs.FabricIds),
+        new("Pattern", "patternId", ViewBag.PatternOptions as List<FilterOption> ?? new(), attrs.PatternIds),
+        new("Style",   "styleId",   ViewBag.StyleOptions   as List<FilterOption> ?? new(), attrs.StyleIds),
+        new("Fit",     "fitId",     ViewBag.FitOptions     as List<FilterOption> ?? new(), attrs.FitIds)
+    };
+
+    var audienceOptions = new[] { "Men", "Women", "Kids", "Unisex" };
+    int attrCount = groups.Sum(g => g.Selected.Count);
+    int filterCount = selectedCategoryIds.Count + selectedAudiences.Count + attrCount;
+    int activeFilters = filterCount + (string.IsNullOrWhiteSpace(search) ? 0 : 1);
+
+    // A Shop link that keeps every current choice except the one being removed.
+    string UrlWithout(string? param, string? value, bool dropSearch = false)
+    {
+        var qs = new List<string>();
+        foreach (var a in selectedAudiences)
+            if (!(param == "audience" && a == value)) qs.Add("audience=" + Uri.EscapeDataString(a));
+        foreach (var c in selectedCategoryIds)
+            if (!(param == "categoryId" && c.ToString() == value)) qs.Add("categoryId=" + c);
+        foreach (var g in groups)
+            foreach (var id in g.Selected)
+                if (!(param == g.Param && id.ToString() == value)) qs.Add(g.Param + "=" + id);
+        if (!dropSearch && !string.IsNullOrWhiteSpace(search)) qs.Add("search=" + Uri.EscapeDataString(search!));
+        return Url.Action("Index", "Products", new { area = "" }) + (qs.Count > 0 ? "?" + string.Join("&", qs) : "");
+    }
+
+    string heading = selectedAudiences.Count == 1 ? $"Shop {selectedAudiences[0]}" : "Shop All Products";
+}
+
+<h2>@heading</h2>
+
+@* Search + Filters button *@
+<div class="shop-toolbar mb-3">
+    <form asp-area="" asp-controller="Products" asp-action="Index" method="get" role="search" class="shop-search d-flex gap-2">
+        @foreach (var a in selectedAudiences)
+        {
+            <input type="hidden" name="audience" value="@a" />
+        }
+        @foreach (var c in selectedCategoryIds)
+        {
+            <input type="hidden" name="categoryId" value="@c" />
+        }
+        @foreach (var g in groups)
+        {
+            foreach (var id in g.Selected)
+            {
+                <input type="hidden" name="@g.Param" value="@id" />
+            }
+        }
+        <input type="search" name="search" value="@search" class="form-control" placeholder="Search products..." aria-label="Search products" />
+        <button type="submit" class="btn btn-primary shop-search-btn" aria-label="Search" title="Search">
+            <i class="bi bi-search"></i>
+        </button>
+    </form>
+
+    <button type="button" class="btn btn-outline-primary shop-filter-btn"
+            data-bs-toggle="offcanvas" data-bs-target="#filterDrawer" aria-controls="filterDrawer">
+        <i class="bi bi-sliders me-1"></i> Filters
+        @if (filterCount > 0)
+        {
+            <span class="badge badge-navy ms-1">@filterCount</span>
+        }
+    </button>
+</div>
+
+@* Selected filters: each chip removes only itself *@
+@if (activeFilters > 0)
+{
+    <div class="filter-chips mb-3" aria-label="Selected filters">
+        @foreach (var a in selectedAudiences)
+        {
+            <a class="filter-chip" href="@UrlWithout("audience", a)" aria-label="Remove filter @a">@a <i class="bi bi-x-lg"></i></a>
+        }
+        @foreach (var cid in selectedCategoryIds)
+        {
+            var name = categories.FirstOrDefault(c => c.Id == cid)?.Name ?? "Category";
+            <a class="filter-chip" href="@UrlWithout("categoryId", cid.ToString())" aria-label="Remove filter @name">@name <i class="bi bi-x-lg"></i></a>
+        }
+        @foreach (var g in groups)
+        {
+            foreach (var id in g.Selected)
+            {
+                var name = g.Options.FirstOrDefault(o => o.Id == id)?.Name ?? g.Title;
+                <a class="filter-chip" href="@UrlWithout(g.Param, id.ToString())" aria-label="Remove filter @name">@name <i class="bi bi-x-lg"></i></a>
+            }
+        }
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a class="filter-chip" href="@UrlWithout(null, null, dropSearch: true)" aria-label="Remove search @search">"@search" <i class="bi bi-x-lg"></i></a>
+        }
+        <a class="filter-chip-clear" asp-area="" asp-controller="Products" asp-action="Index">Clear all</a>
+    </div>
+}
+
+@* Filter drawer: tick as many as you like, nothing changes until Apply *@
+<div class="offcanvas offcanvas-end filter-drawer" tabindex="-1" id="filterDrawer" aria-labelledby="filterDrawerLabel">
+    <form asp-area="" asp-controller="Products" asp-action="Index" method="get" id="filterForm" class="d-flex flex-column h-100">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="filterDrawerLabel">Filters</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body">
+            @if (!string.IsNullOrWhiteSpace(search))
+            {
+                <input type="hidden" name="search" value="@search" />
+            }
+
+            <fieldset class="mb-4">
+                <legend class="filter-group-title">Shop for</legend>
+                @foreach (var a in audienceOptions)
+                {
+                    <div class="form-check filter-check">
+                        <input class="form-check-input" type="checkbox" name="audience" value="@a" id="aud-@a" checked="@selectedAudiences.Contains(a)" />
+                        <label class="form-check-label" for="aud-@a">@a</label>
+                    </div>
+                }
+            </fieldset>
+
+            @foreach (var g in groups)
+            {
+                <partial name="_FilterGroup" model="g" />
+            }
+
+            <fieldset>
+                <legend class="filter-group-title">Category</legend>
+
+                @{
+                    var shownIds = categories.Select(c => c.Id).ToHashSet();
+                    var topLevel = categories.Where(c => c.ParentCategoryId == null || !shownIds.Contains(c.ParentCategoryId.Value)).ToList();
+                }
+
+                @foreach (var parent in topLevel)
+                {
+                    var children = categories.Where(c => c.ParentCategoryId == parent.Id).ToList();
+                    int pickedChildren = children.Count(c => selectedCategoryIds.Contains(c.Id));
+                    bool open = pickedChildren > 0;
+                    string panelId = $"cat-children-{parent.Id}";
+
+                    <div class="filter-category-row">
+                        <div class="form-check filter-check flex-grow-1">
+                            <input class="form-check-input" type="checkbox" name="categoryId" value="@parent.Id" id="cat-@parent.Id" checked="@selectedCategoryIds.Contains(parent.Id)" />
+                            <label class="form-check-label" for="cat-@parent.Id">@parent.Name</label>
+                        </div>
+
+                        @if (children.Any())
+                        {
+                            <span class="small text-muted filter-picked-count @(pickedChildren > 0 && !open ? "" : "d-none")">@pickedChildren selected</span>
+                            <button type="button" class="filter-expand-btn @(open ? "" : "collapsed")"
+                                    data-bs-toggle="collapse" data-bs-target="#@panelId"
+                                    aria-expanded="@(open ? "true" : "false")" aria-controls="@panelId"
+                                    aria-label="Show @parent.Name sub-categories">
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                        }
+                    </div>
+
+                    @if (children.Any())
+                    {
+                        <div class="collapse @(open ? "show" : "")" id="@panelId">
+                            @foreach (var child in children)
+                            {
+                                <div class="form-check filter-check filter-check-child">
+                                    <input class="form-check-input" type="checkbox" name="categoryId" value="@child.Id" id="cat-@child.Id" checked="@selectedCategoryIds.Contains(child.Id)" />
+                                    <label class="form-check-label" for="cat-@child.Id">@child.Name</label>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+
+                @if (!categories.Any())
+                {
+                    <p class="text-muted small mb-0">No categories to show.</p>
+                }
+            </fieldset>
+        </div>
+
+        <div class="filter-drawer-footer">
+            <button type="button" class="btn btn-secondary" id="filterResetBtn">Reset</button>
+            <button type="submit" class="btn btn-primary flex-grow-1">Apply Filters</button>
+        </div>
+    </form>
+</div>
+
+<div data-infinite-scroll data-url="@scroll!.LoadMoreUrl" data-page="1" data-has-more="@scroll.HasMore.ToString().ToLower()"
+     data-skeleton-count="3" data-skeleton-count-mobile="2">
+    <div data-role="items" class="row product-grid">
+        @Html.Raw(scroll.ItemsHtml)
+    </div>
+    <div data-role="sentinel" style="height:1px;"></div>
+    <div data-role="loading" style="display:none;"></div>
+    <div data-role="end" style="display:none;" class="text-center text-muted py-3 w-100">No more items.</div>
+
+    <template data-role="skeleton">
+        <div class="col-6 col-md-4 col-lg-3 mb-4">
+            <div class="skeleton-card" aria-hidden="true">
+                @await Component.InvokeAsync("BrandLogo", new { mode = "mini" })
+            </div>
+        </div>
+    </template>
+</div>
+
+<script>
+    // Reset clears the ticks in the drawer; Apply Filters then shows everything.
+    document.getElementById('filterResetBtn')?.addEventListener('click', function () {
+        document.querySelectorAll('#filterForm input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+        document.querySelectorAll('#filterForm .filter-picked-count').forEach(el => el.classList.add('d-none'));
+    });
+
+    // Show "N selected" beside a collapsed group, so hidden choices are not forgotten.
+    document.querySelectorAll('#filterForm .filter-category-row').forEach(function (row) {
+        const btn = row.querySelector('.filter-expand-btn');
+        const count = row.querySelector('.filter-picked-count');
+        if (!btn || !count) return;
+
+        const panel = document.querySelector(btn.dataset.bsTarget);
+        const refresh = function () {
+            const n = panel.querySelectorAll('input[type="checkbox"]:checked').length;
+            const collapsed = !panel.classList.contains('show');
+            count.textContent = n + ' selected';
+            count.classList.toggle('d-none', !(collapsed && n > 0));
+        };
+
+        panel.addEventListener('hidden.bs.collapse', refresh);
+        panel.addEventListener('shown.bs.collapse', refresh);
+        panel.addEventListener('change', refresh);
+    });
+</script>

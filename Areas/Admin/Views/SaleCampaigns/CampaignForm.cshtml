@@ -1,0 +1,209 @@
+﻿@model ClothingStore.ViewModels.SaleCampaignViewModel
+@using ClothingStore.Models.Sales
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Create Campaign" : "Edit Campaign";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DiscountPercentage" class="form-label"></label>
+        <input asp-for="DiscountPercentage" class="form-control" style="max-width:150px;" />
+        <span asp-validation-for="DiscountPercentage" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="StartDate" class="form-label"></label>
+            <input asp-for="StartDate" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="EndDate" class="form-label"></label>
+            <input asp-for="EndDate" class="form-control" />
+            <span asp-validation-for="EndDate" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3 form-check">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ApplyToType" class="form-label"></label>
+        <select asp-for="ApplyToType" class="form-control" id="applyToType">
+            <option value="@ApplyToType.AllProducts">All Products</option>
+            <option value="@ApplyToType.Category">Category</option>
+            <option value="@ApplyToType.SelectedProducts">Selected Products</option>
+        </select>
+    </div>
+
+    <div class="mb-3" id="categorySection">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" class="form-control">
+            <option value="">-- Select Category --</option>
+            @foreach (var cat in Model.Categories)
+            {
+                <option value="@cat.Id">@cat.Name</option>
+            }
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3" id="productsSection">
+        <label class="form-label">Select Products</label>
+
+        <input type="text" id="productSearchInput" class="form-control mb-2" placeholder="Search product name or SKU..." autocomplete="off" />
+
+        <div id="productSearchResults" class="list-group mb-2" style="max-height:220px; overflow-y:auto; display:none;"></div>
+        <div id="productSearchLoading" class="text-muted small mb-2" style="display:none;">Searching...</div>
+        <div id="productSearchEmpty" class="text-muted small mb-2" style="display:none;">No products found.</div>
+
+        <label class="form-label mt-2">Selected Products (<span id="selectedCount">0</span>)</label>
+        <div id="selectedProductsList" class="list-group"></div>
+
+        @* Hidden inputs are how the selected IDs actually get submitted — one per selected product *@
+        <div id="hiddenInputsContainer"></div>
+
+        <span asp-validation-for="SelectedProductIds" class="text-danger d-block mt-1"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        function toggleSections() {
+            const val = document.getElementById('applyToType').value;
+            document.getElementById('categorySection').style.display = (val === 'Category') ? 'block' : 'none';
+            document.getElementById('productsSection').style.display = (val === 'SelectedProducts') ? 'block' : 'none';
+        }
+        document.getElementById('applyToType').addEventListener('change', toggleSections);
+        document.addEventListener('DOMContentLoaded', toggleSections);
+
+        // ---- Searchable product selector ----
+        const selectedProducts = new Map(); // id -> { name, sku }
+        const initialSelectedIds = @Html.Raw(Json.Serialize(Model.SelectedProductIds));
+
+        function renderSelectedList() {
+            const container = document.getElementById('selectedProductsList');
+            const hiddenContainer = document.getElementById('hiddenInputsContainer');
+            const countEl = document.getElementById('selectedCount');
+
+            container.innerHTML = '';
+            hiddenContainer.innerHTML = '';
+            countEl.textContent = selectedProducts.size;
+
+            selectedProducts.forEach((p, id) => {
+                const item = document.createElement('div');
+                item.className = 'list-group-item d-flex justify-content-between align-items-center py-2';
+                item.innerHTML = `<span>${p.name} <small class="text-muted">(${p.sku})</small></span>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-product-btn" data-id="${id}">&times;</button>`;
+                container.appendChild(item);
+
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'SelectedProductIds';
+                hidden.value = id;
+                hiddenContainer.appendChild(hidden);
+            });
+        }
+
+        document.getElementById('selectedProductsList').addEventListener('click', function (e) {
+            const btn = e.target.closest('.remove-product-btn');
+            if (!btn) return;
+            selectedProducts.delete(parseInt(btn.dataset.id, 10));
+            renderSelectedList();
+        });
+
+        function addProduct(id, name, sku) {
+            if (!selectedProducts.has(id)) {
+                selectedProducts.set(id, { name, sku });
+                renderSelectedList();
+            }
+        }
+
+        // Load names for already-selected IDs (important when editing an existing campaign)
+        async function loadInitialSelection() {
+            if (!initialSelectedIds || initialSelectedIds.length === 0) return;
+            const response = await fetch('/Admin/SaleCampaigns/GetProductsByIds?ids=' + initialSelectedIds.join(','));
+            if (!response.ok) return;
+            const products = await response.json();
+            products.forEach(p => addProduct(p.id, p.name, p.sku));
+        }
+
+        // Debounced search
+        let searchTimeout = null;
+        const searchInput = document.getElementById('productSearchInput');
+        const resultsEl = document.getElementById('productSearchResults');
+        const loadingEl = document.getElementById('productSearchLoading');
+        const emptyEl = document.getElementById('productSearchEmpty');
+
+        searchInput.addEventListener('input', function () {
+            clearTimeout(searchTimeout);
+            const term = searchInput.value.trim();
+
+            if (term.length === 0) {
+                resultsEl.style.display = 'none';
+                emptyEl.style.display = 'none';
+                return;
+            }
+
+            searchTimeout = setTimeout(() => runSearch(term), 350);
+        });
+
+        async function runSearch(term) {
+            loadingEl.style.display = 'block';
+            resultsEl.style.display = 'none';
+            emptyEl.style.display = 'none';
+
+            try {
+                const response = await fetch('/Admin/SaleCampaigns/SearchProducts?term=' + encodeURIComponent(term));
+                const products = await response.json();
+
+                loadingEl.style.display = 'none';
+
+                if (products.length === 0) {
+                    emptyEl.style.display = 'block';
+                    return;
+                }
+
+                resultsEl.innerHTML = '';
+                products.forEach(p => {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'list-group-item list-group-item-action py-2';
+                    item.innerHTML = `${p.name} <small class="text-muted">(${p.sku})</small>`;
+                    item.addEventListener('click', () => addProduct(p.id, p.name, p.sku));
+                    resultsEl.appendChild(item);
+                });
+                resultsEl.style.display = 'block';
+            } catch (err) {
+                loadingEl.style.display = 'none';
+                console.error('Product search failed:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadInitialSelection);
+    </script>
+}

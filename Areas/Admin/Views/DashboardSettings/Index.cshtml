@@ -1,0 +1,254 @@
+﻿@model ClothingStore.ViewModels.DashboardAdminViewModel
+@using ClothingStore.Models.Dashboard
+
+@{
+    ViewData["Title"] = "Customer Dashboard Settings";
+}
+
+<h2>Customer Dashboard Settings</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@* --------------- LOG0 ------------- *@
+<div class="card mb-4">
+    <div class="card-header">Brand Logo</div>
+    <div class="card-body">
+        <p class="text-muted small">
+            Shown in the top bar and on the loading screen. Use a transparent PNG, about 512 x 512 px, up to 1 MB.
+            Without a logo, the site name is shown instead.
+        </p>
+
+        @if (!string.IsNullOrEmpty(Model.LogoUrl))
+        {
+            <div class="mb-3 p-3 rounded" style="background: var(--color-ivory, #FBF9F4); border:1px solid var(--color-border); display:inline-block;">
+                <img src="@Model.LogoUrl" alt="Current logo" style="max-height:96px; max-width:240px; object-fit:contain;" />
+            </div>
+        }
+
+        <form asp-action="UpdateLogo" method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-end">
+            <div>
+                <label class="form-label" for="logoFile">@(string.IsNullOrEmpty(Model.LogoUrl) ? "Upload logo" : "Replace logo")</label>
+                <input type="file" name="logoFile" id="logoFile" class="form-control" accept=".png,.webp,.jpg,.jpeg" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Logo</button>
+        </form>
+
+        @if (!string.IsNullOrEmpty(Model.LogoUrl))
+        {
+            <form asp-action="RemoveLogo" method="post" class="mt-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Remove logo</button>
+            </form>
+        }
+    </div>
+</div>
+@* --------------- LOG0 ------------- *@
+
+<div class="card mb-4">
+    <div class="card-header">General Settings</div>
+    <div class="card-body">
+        <form asp-action="UpdateGeneral" method="post">
+            <div class="mb-3">
+                <label class="form-label">Active Template</label>
+                <select name="activeTemplate" class="form-control">
+                    @foreach (var t in Enum.GetValues<DashboardTemplate>())
+                    {
+                        <option value="@t" selected="@(t == Model.ActiveTemplate)">@t</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Color Special — Selected Color</label>
+                <select name="colorSpecialColor" class="form-control">
+                    @foreach (var c in new[] { "Black", "Blue", "White", "Red", "Green", "Pink" })
+                    {
+                        <option value="@c" selected="@(c == Model.ColorSpecialColor)">@c</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Color Special — Custom Text (optional)</label>
+                <input type="text" name="colorSpecialText" value="@Model.ColorSpecialText" class="form-control" placeholder="Leave blank for default text" />
+            </div>
+
+            <div class="form-check mb-2">
+                <input type="checkbox" name="showNewArrivals" value="true" class="form-check-input" checked="@Model.ShowNewArrivals" />
+                <label class="form-check-label">Show New Arrivals</label>
+            </div>
+            <div class="form-check mb-2">
+                <input type="checkbox" name="showBestSellers" value="true" class="form-check-input" checked="@Model.ShowBestSellers" />
+                <label class="form-check-label">Show Best Sellers</label>
+            </div>
+            <div class="form-check mb-2">
+                <input type="checkbox" name="showRecommendations" value="true" class="form-check-input" checked="@Model.ShowRecommendations" />
+                <label class="form-check-label">Show Recommendations</label>
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" name="showPromotion" value="true" class="form-check-input" checked="@Model.ShowPromotion" />
+                <label class="form-check-label">Show Promotional Banner</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save General Settings</button>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        Featured Banners
+        <a asp-action="CreateBanner" class="btn btn-sm btn-primary">+ Add Banner</a>
+    </div>
+    <div class="card-body">
+        @if (!Model.Banners.Any())
+        {
+            <p class="text-muted">No banners yet.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <thead><tr><th>Image</th><th>Title</th><th>Order</th><th>Active</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var b in Model.Banners)
+                    {
+                        <tr>
+                            <td><img src="@b.ImageUrl" style="width:80px;height:50px;object-fit:cover;" /></td>
+                            <td>@b.Title</td>
+                            <td>@b.DisplayOrder</td>
+                            <td>@(b.IsActive ? "Yes" : "No")</td>
+                            <td>
+                                <a asp-action="EditBanner" asp-route-id="@b.Id" class="btn btn-sm btn-secondary">Edit</a>
+                                <form asp-action="DeleteBanner" asp-route-id="@b.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        Shop By Gender
+        <a asp-action="CreateGenderSection" class="btn btn-sm btn-primary">+ Add Section</a>
+    </div>
+    <div class="card-body">
+        @if (!Model.GenderSections.Any())
+        {
+            <p class="text-muted">No gender sections yet.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <thead><tr><th>Image</th><th>Gender</th><th>Title</th><th>Category</th><th>Order</th><th>Active</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var g in Model.GenderSections)
+                    {
+                        <tr>
+                            <td><img src="@g.ImageUrl" style="width:60px;height:60px;object-fit:cover;" /></td>
+                            <td>@(g.Gender == GenderSectionType.ForHim ? "For Him" : "For Her")</td>
+                            <td>@g.Title</td>
+                            <td>@(g.Category?.Name ?? "—")</td>
+                            <td>@g.DisplayOrder</td>
+                            <td>@(g.IsActive ? "Yes" : "No")</td>
+                            <td>
+                                <a asp-action="EditGenderSection" asp-route-id="@g.Id" class="btn btn-sm btn-secondary">Edit</a>
+                                <form asp-action="DeleteGenderSection" asp-route-id="@g.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Category Showcase</div>
+    <div class="card-body">
+        <form asp-action="AddCategoryShowcase" method="post" class="d-flex gap-2 mb-3" style="max-width:500px;">
+            <select name="categoryId" class="form-control">
+                @foreach (var c in Model.AllCategories)
+                {
+                    <option value="@c.Id">@c.Name</option>
+                }
+            </select>
+            <input type="number" name="displayOrder" value="0" class="form-control" style="max-width:100px;" placeholder="Order" />
+            <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+
+        @if (!Model.CategoryShowcaseItems.Any())
+        {
+            <p class="text-muted">No categories added to the showcase yet.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <thead><tr><th>Category</th><th>Order</th><th>Active</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.CategoryShowcaseItems)
+                    {
+                        <tr>
+                            <td>@item.Category?.Name</td>
+                            <td>@item.DisplayOrder</td>
+                            <td>@(item.IsActive ? "Yes" : "No")</td>
+                            <td>
+                                <form asp-action="ToggleCategoryShowcase" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button>
+                                </form>
+                                <form asp-action="RemoveCategoryShowcase" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+
+<div class="card mb-4">
+    <div class="card-header">Promotional Section</div>
+    <div class="card-body">
+        <form asp-action="UpdatePromotion" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input type="text" name="promotionTitle" value="@Model.PromotionTitle" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Text</label>
+                <input type="text" name="promotionText" value="@Model.PromotionText" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Button Text</label>
+                <input type="text" name="promotionButtonText" value="@Model.PromotionButtonText" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Link URL</label>
+                <input type="text" name="promotionLinkUrl" value="@Model.PromotionLinkUrl" class="form-control" placeholder="/Products?categoryId=1" />
+            </div>
+            @if (!string.IsNullOrEmpty(Model.PromotionImageUrl))
+            {
+                <div class="mb-3"><img src="@Model.PromotionImageUrl" style="max-width:200px;" /></div>
+            }
+            <div class="mb-3">
+                <label class="form-label">Image @(string.IsNullOrEmpty(Model.PromotionImageUrl) ? "" : "(optional replace)")</label>
+                <input type="file" name="promotionImage" class="form-control" accept="image/*" />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Promotion</button>
+        </form>
+    </div>
+</div>

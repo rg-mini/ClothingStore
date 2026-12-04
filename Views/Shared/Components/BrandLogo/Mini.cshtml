@@ -1,0 +1,16 @@
+﻿@model ClothingStore.Services.BrandInfo
+
+<div class="mini-mark" aria-hidden="true">
+    <svg class="site-loader-ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="site-loader-ring-track" cx="60" cy="60" r="54" />
+        <circle class="site-loader-ring-arc" cx="60" cy="60" r="54" />
+    </svg>
+    @if (!string.IsNullOrEmpty(Model.LogoUrl))
+    {
+        <img src="@Model.LogoUrl" alt="" class="mini-mark-logo" width="42" height="42" decoding="async" />
+    }
+    else
+    {
+        <div class="mini-mark-text">C<b>&amp;</b>S</div>
+    }
+</div>

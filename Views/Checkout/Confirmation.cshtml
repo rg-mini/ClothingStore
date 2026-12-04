@@ -1,0 +1,38 @@
+﻿@model ClothingStore.Models.Order
+
+@{
+    ViewData["Title"] = "Order Confirmed";
+    bool isCod = Model.PaymentMethod == ClothingStore.Models.PaymentMethod.CashOnDelivery;
+}
+
+<div class="alert alert-success">
+    <h3>Thank you! Your order has been placed.</h3>
+    <p class="mb-1">Order #@Model.Id — Status: @Model.Status</p>
+    <p class="mb-0">
+        <strong>Payment:</strong>
+        @if (isCod)
+        {
+            <span>Cash on Delivery. Please keep @Model.TotalAmount.ToString("C") ready when it arrives.</span>
+        }
+        else
+        {
+            <span>Paid online (@Model.PaymentStatus)</span>
+        }
+    </p>
+</div>
+
+<h5>Items</h5>
+<ul class="list-group mb-3">
+    @foreach (var item in Model.OrderItems)
+    {
+        var option = string.Join(" / ", new[] { item.Size, item.Color }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        <li class="list-group-item d-flex justify-content-between">
+            <span>@item.ProductName @(option != "" ? $"({option})" : "") × @item.Quantity</span>
+            <span>@((item.UnitPrice * item.Quantity).ToString("C"))</span>
+        </li>
+    }
+</ul>
+
+<h5 class="text-end">Total: @Model.TotalAmount.ToString("C")</h5>
+
+<a asp-controller="Products" asp-action="Index" class="btn btn-primary mt-3">Continue Shopping</a>

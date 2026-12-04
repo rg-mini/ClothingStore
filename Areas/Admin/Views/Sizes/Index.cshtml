@@ -1,0 +1,48 @@
+﻿@model IEnumerable<ClothingStore.Models.SizeMaster>
+
+@{
+    ViewData["Title"] = "Sizes";
+    var usage = ViewBag.UsageCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<h2>Sizes</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p><a asp-controller="Sizes" asp-action="Create" class="btn btn-primary">+ Add Size</a></p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Display Order</th>
+            <th>Variants Using</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.Name</td>
+                <td>@s.DisplayOrder</td>
+                <td>@(usage.TryGetValue(s.Id, out var count) ? count : 0)</td>
+                <td><span class="badge @(s.IsActive ? "bg-success" : "bg-secondary")">@(s.IsActive ? "Active" : "Inactive")</span></td>
+                <td>
+                    <a asp-controller="Sizes" asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-secondary">Edit</a>
+                    <form asp-controller="Sizes" asp-action="ToggleActive" asp-route-id="@s.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(s.IsActive ? "Deactivate" : "Activate")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

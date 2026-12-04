@@ -1,0 +1,460 @@
+﻿@model ClothingStore.ViewModels.CustomerDashboardViewModel
+@using ClothingStore.Models.Dashboard
+
+@{
+    ViewData["Title"] = "ClothingStore";
+}
+
+<style>
+    .elegant-section {
+        padding: 4rem 0;
+    }
+
+    .elegant-banner {
+        position: relative;
+        height: 420px;
+        overflow: hidden;
+    }
+
+        .elegant-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .elegant-banner-caption {
+        position: absolute;
+        bottom: 2rem;
+        left: 2rem;
+        color: #fff;
+        background: rgba(0,0,0,0.4);
+        padding: 1rem 1.5rem;
+    }
+
+    .elegant-gender-block {
+        position: relative;
+        height: 320px;
+        overflow: hidden;
+    }
+
+        .elegant-gender-block img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+
+        .elegant-gender-block:hover img {
+            transform: scale(1.05);
+        }
+
+    .elegant-gender-label {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.75rem;
+        letter-spacing: 3px;
+        background: rgba(0,0,0,0.25);
+    }
+
+    .elegant-category-tile {
+        text-align: center;
+    }
+
+        .elegant-category-tile img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+
+    .color-special-text {
+        font-family: Georgia, serif;
+        font-size: 1.5rem;
+        font-style: italic;
+    }
+
+    /* Asymmetric editorial grid: two tall columns spanning rows, text + smaller products filling the rest */
+    .color-special-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: repeat(5, 140px);
+        gap: 12px;
+    }
+
+    .cs-cell {
+        position: relative;
+        overflow: hidden;
+        border-radius: 4px;
+    }
+
+    .cs-text {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: transparent;
+        padding: 0 1rem;
+    }
+
+    .cs-product img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s;
+    }
+
+    .cs-product:hover img {
+        transform: scale(1.04);
+    }
+
+    .cs-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.9);
+        padding: 0.4rem 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+    }
+
+    /* Large vertical feature: left column, spans rows 1–2 */
+    .cs-tall-1 {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+
+    /* Supporting feature: right column, row 2 */
+    .cs-slot-2 {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    /* Second large vertical feature: left column, spans rows 3–4 */
+    .cs-tall-3 {
+        grid-column: 1;
+        grid-row: 3 / span 2;
+    }
+
+    /* Smaller supporting slots: right column, rows 3 and 4 */
+    .cs-slot-4 {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    .cs-slot-5 {
+        grid-column: 2;
+        grid-row: 4;
+    }
+
+
+        /* Mobile: collapse to a single stacked column, no fixed row heights */
+        @@media (max-width: 767px) {
+            .color-special-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: none;
+            }
+
+            .cs-text, .cs-tall-1, .cs-slot-2, .cs-tall-3, .cs-slot-4, .cs-slot-5 {
+                grid-column: 1;
+                grid-row: auto;
+                height: 260px;
+            }
+
+            .cs-text {
+                height: auto;
+                padding: 1.5rem 0;
+            }
+        }
+</style>
+@* ---------- Featured Banner Carousel ---------- *@
+@if (Model.Banners.Any())
+{
+    <div id="bannerCarousel" class="carousel slide mb-0" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            @for (int i = 0; i < Model.Banners.Count; i++)
+            {
+                <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")"></button>
+            }
+        </div>
+        <div class="carousel-inner">
+            @for (int i = 0; i < Model.Banners.Count; i++)
+            {
+                var b = Model.Banners[i];
+                <div class="carousel-item @(i == 0 ? "active" : "") elegant-banner">
+                    <img src="@b.ImageUrl" alt="@b.Title" />
+                    <div class="elegant-banner-caption">
+                        <h2>@b.Title</h2>
+                        @if (!string.IsNullOrEmpty(b.Subtitle))
+                        {
+                            <p class="mb-2">@b.Subtitle</p>
+                        }
+                        @if (!string.IsNullOrEmpty(b.ButtonText) && !string.IsNullOrEmpty(b.LinkUrl))
+                        {
+                            <a href="@b.LinkUrl" class="btn btn-light btn-sm">@b.ButtonText</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+        @if (Model.Banners.Count > 1)
+        {
+            <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        }
+    </div>
+}
+
+@* ---------- Shop By Gender ---------- *@
+@if (Model.GenderSections.Any())
+{
+    <div class="elegant-section container">
+        <h3 class="text-center mb-4">Shop By</h3>
+        <div class="row g-3">
+            @foreach (var g in Model.GenderSections)
+            {
+                <div class="col-md-6">
+                    @* <a href="@(g.CategoryId != null ? Url.Action("Index", "Products", new { categoryId = g.CategoryId }) : "#")" *@
+                    <a href="@Url.Action("Index", "Products", new { audience = g.Gender == ClothingStore.Models.Dashboard.GenderSectionType.ForHim ? "Men" : "Women", categoryId = g.CategoryId })"
+                    class="text-decoration-none">
+                        <div class="elegant-gender-block">
+                            <img src="@g.ImageUrl" alt="@g.Title" />
+                            <div class="elegant-gender-label">@g.Title</div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@* ---------- Category Showcase ---------- *@
+@if (Model.CategoryShowcaseItems.Any())
+{
+    <div class="elegant-section container">
+        <h3 class="text-center mb-4">Explore Categories</h3>
+        <div class="row g-3">
+            @foreach (var item in Model.CategoryShowcaseItems)
+            {
+                <div class="col-6 col-md-3">
+                    <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@item.CategoryId" class="text-decoration-none text-dark">
+                        <div class="elegant-category-tile">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" alt="@item.Category?.Name" />
+                            }
+                            else
+                            {
+                                <div class="bg-light d-flex align-items-center justify-content-center" style="height:180px;">No Image</div>
+                            }
+                            <p class="mt-2 mb-0">@item.Category?.Name</p>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@* ---------- Color Special — asymmetric editorial layout ---------- *@
+@if (Model.ColorSpecialProducts.Any())
+{
+    <div class="elegant-section color-special-section" style="background-color: @Model.ColorSpecialColor.ToLower(); color: @(Model.ColorSpecialIsDark ? "#fff" : "#111");">
+        <div class="container">
+            <div class="color-special-grid">
+                @{
+                    var products = Model.ColorSpecialProducts;
+                }
+                @* Text block always occupies the top-right cell *@
+                <div class="cs-cell cs-text">
+                    <h3 class="text-uppercase mb-2">@Model.ColorSpecialColor Special</h3>
+                    <p class="color-special-text mb-0">"@Model.ColorSpecialText"</p>
+                </div>
+
+                @if (products.Count > 0)
+                {
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@products[0].Id" class="cs-cell cs-product cs-tall-1 text-decoration-none text-dark">
+                        <img src="@products[0].ImageUrl" alt="@products[0].Name" class="@Model.ImageStateClass(products[0].Id)" />
+                        <div class="cs-caption">
+                            <span>@products[0].Name</span>
+                            <span class="fw-bold">@products[0].Price.ToString("C")</span>
+                        </div>
+                    </a>
+                }
+                @if (products.Count > 1)
+                {
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@products[1].Id" class="cs-cell cs-product cs-slot-2 text-decoration-none text-dark">
+                        <img src="@products[1].ImageUrl" alt="@products[1].Name" class="@Model.ImageStateClass(products[1].Id)" />
+                        <div class="cs-caption">
+                            <span>@products[1].Name</span>
+                            <span class="fw-bold">@products[1].Price.ToString("C")</span>
+                        </div>
+                    </a>
+                }
+                @if (products.Count > 2)
+                {
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@products[2].Id" class="cs-cell cs-product cs-tall-3 text-decoration-none text-dark">
+                        <img src="@products[2].ImageUrl" alt="@products[2].Name" class="@Model.ImageStateClass(products[2].Id)" />
+                        <div class="cs-caption">
+                            <span>@products[2].Name</span>
+                            <span class="fw-bold">@products[2].Price.ToString("C")</span>
+                        </div>
+                    </a>
+                }
+                @if (products.Count > 3)
+                {
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@products[3].Id" class="cs-cell cs-product cs-slot-4 text-decoration-none text-dark">
+                        <img src="@products[3].ImageUrl" alt="@products[3].Name" class="@Model.ImageStateClass(products[3].Id)" />
+                        <div class="cs-caption">
+                            <span>@products[3].Name</span>
+                            <span class="fw-bold">@products[3].Price.ToString("C")</span>
+                        </div>
+                    </a>
+                }
+                @if (products.Count > 4)
+                {
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@products[4].Id" class="cs-cell cs-product cs-slot-5 text-decoration-none text-dark">
+                        <img src="@products[4].ImageUrl" alt="@products[4].Name" class="@Model.ImageStateClass(products[4].Id)" />
+                        <div class="cs-caption">
+                            <span>@products[4].Name</span>
+                            <span class="fw-bold">@products[4].Price.ToString("C")</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+}
+@* ---------- Featured Products ---------- *@
+@if (Model.FeaturedProducts.Any())
+{
+    <div class="elegant-section container border-top">
+        <h3 class="text-center mb-4">Featured</h3>
+        <div class="row g-3">
+            @foreach (var p in Model.FeaturedProducts)
+            {
+                <div class="col-6 col-md-3">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(p.ImageUrl))
+                        {
+                            <img src="@p.ImageUrl" class="card-img-top @Model.ImageStateClass(p.Id)" style="height:200px;object-fit:cover;" />
+                        }
+                        <div class="card-body">
+                            <p class="mb-1">@p.Name</p>
+                                <p class="fw-bold">@p.Price.ToString("C")</p>
+                            
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id" class="btn btn-primary btn-sm">View</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+@* ---------- New Arrivals ---------- *@
+@if (Model.ShowNewArrivals && Model.NewArrivals.Any())
+{
+    <div class="elegant-section container">
+        <h3 class="text-center mb-4">New Arrivals</h3>
+        <div class="row g-3">
+            @foreach (var p in Model.NewArrivals)
+            {
+                <div class="col-6 col-md-3">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(p.ImageUrl))
+                        {
+                            <img src="@p.ImageUrl" class="card-img-top @Model.ImageStateClass(p.Id)" style="height:200px;object-fit:cover;" />
+                        }
+                        <div class="card-body">
+                            <p class="mb-1">@p.Name</p>
+                            <p class="fw-bold">@p.Price.ToString("C")</p>
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id" class="btn btn-primary btn-sm">View</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+@* ---------- Best Sellers ---------- *@
+@if (Model.ShowBestSellers && Model.BestSellers.Any())
+{
+    <div class="elegant-section container border-top">
+        <h3 class="text-center mb-4">Best Sellers</h3>
+        <div class="row g-3">
+            @foreach (var p in Model.BestSellers)
+            {
+                <div class="col-6 col-md-3">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(p.ImageUrl))
+                        {
+                            <img src="@p.ImageUrl" class="card-img-top @Model.ImageStateClass(p.Id)" style="height:200px;object-fit:cover;" />
+                        }
+                        <div class="card-body">
+                            <p class="mb-1">@p.Name</p>
+                            <p class="fw-bold">@p.Price.ToString("C")</p>
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id" class="btn btn-primary btn-sm">View</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@* ---------- Recommended For You ---------- *@
+@if (Model.ShowRecommendations && Model.Recommendations.Any())
+{
+    <div class="elegant-section container border-top">
+        <h3 class="text-center mb-4">Recommended For You</h3>
+        <div class="row g-3">
+            @foreach (var p in Model.Recommendations)
+            {
+                <div class="col-6 col-md-3">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(p.ImageUrl))
+                        {
+                            <img src="@p.ImageUrl" class="card-img-top @Model.ImageStateClass(p.Id)" style="height:200px;object-fit:cover;" />
+                        }
+                        <div class="card-body">
+                            <p class="mb-1">@p.Name</p>
+                            <p class="fw-bold">@p.Price.ToString("C")</p>
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id" class="btn btn-primary btn-sm">View</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@* ---------- Promotion ---------- *@
+@if (Model.ShowPromotion && !string.IsNullOrEmpty(Model.PromotionImageUrl))
+{
+    <div class="elegant-section container border-top">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <img src="@Model.PromotionImageUrl" class="img-fluid" alt="@Model.PromotionTitle" />
+            </div>
+            <div class="col-md-6">
+                <h3>@Model.PromotionTitle</h3>
+                <p>@Model.PromotionText</p>
+                @if (!string.IsNullOrEmpty(Model.PromotionButtonText) && !string.IsNullOrEmpty(Model.PromotionLinkUrl))
+                {
+                    <a href="@Model.PromotionLinkUrl" class="btn btn-dark">@Model.PromotionButtonText</a>
+                }
+            </div>
+        </div>
+    </div>
+}

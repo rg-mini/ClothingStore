@@ -1,0 +1,16 @@
+﻿@model ClothingStore.ViewModels.FilterGroupViewModel
+
+@if (Model.Options.Any())
+{
+    <fieldset class="mb-4">
+        <legend class="filter-group-title">@Model.Title</legend>
+        @foreach (var o in Model.Options)
+        {
+            string id = $"{Model.Param}-{o.Id}";
+            <div class="form-check filter-check">
+                <input class="form-check-input" type="checkbox" name="@Model.Param" value="@o.Id" id="@id" checked="@Model.Selected.Contains(o.Id)" />
+                <label class="form-check-label" for="@id">@o.Name</label>
+            </div>
+        }
+    </fieldset>
+}
