@@ -100,6 +100,9 @@ Migrations/       EF Core migrations
 ## Screenshots
 <img width="940" height="438" alt="Screenshot 2026-12-04 225838" src="https://github.com/user-attachments/assets/322dde04-3eb1-4cdb-a73b-85f876d61ccb" />
 <img width="162" height="371" alt="Screenshot 2026-12-04 225905" src="https://github.com/user-attachments/assets/4d15023f-133e-49c7-82f3-79a2bcf36844" />
+<img width="164" height="373" alt="image" src="https://github.com/user-attachments/assets/906cbb28-95a6-4444-bcea-375807bd5ecb" />
+<img width="162" height="372" alt="image" src="https://github.com/user-attachments/assets/2a5899b4-cab0-484e-8894-46fffae71a89" />
+
 <img width="932" height="443" alt="image" src="https://github.com/user-attachments/assets/25fb3606-c9a0-4cb9-8ae0-e2e57320f5d9" />
 
 
